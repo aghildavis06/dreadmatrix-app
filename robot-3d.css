@@ -1,0 +1,182 @@
+/* Dual 3D AI robots — shared across pages */
+.robot-duo {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.robot-rail {
+  position: absolute;
+  top: 52%;
+  width: min(24vw, 300px);
+  perspective: 1200px;
+  transform: translateY(-50%);
+  transition: opacity 0.5s ease;
+}
+
+.robot-rail--left {
+  left: 0.5%;
+}
+
+.robot-rail--right {
+  right: 0.5%;
+}
+
+.robot-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform-origin: center bottom;
+}
+
+.robot-3d .robot-glow {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  width: 75%;
+  height: 38%;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse,
+    rgba(13, 148, 136, 0.45) 0%,
+    transparent 70%
+  );
+  filter: blur(18px);
+  animation: robotPulseGlow 3.2s ease-in-out infinite;
+}
+
+.robot-3d .robot-rings {
+  position: absolute;
+  inset: 6% 8% 14%;
+  border: 1px solid rgba(13, 148, 136, 0.28);
+  border-radius: 50%;
+  animation: robotSpin 26s linear infinite;
+}
+
+.robot-3d .robot-rings::before,
+.robot-3d .robot-rings::after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 1px dashed rgba(8, 145, 178, 0.28);
+  border-radius: 50%;
+}
+
+.robot-3d .robot-rings::after {
+  inset: 24%;
+  border-style: solid;
+  border-color: rgba(13, 148, 136, 0.14);
+  animation: robotSpin 16s linear infinite reverse;
+}
+
+.robot-3d .robot-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 24px 40px rgba(15, 40, 70, 0.28));
+  mix-blend-mode: multiply;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.robot-rail--left .robot-img {
+  transform: scaleX(-1);
+}
+
+.robot-3d .robot-floor {
+  position: absolute;
+  bottom: 2%;
+  left: 15%;
+  right: 15%;
+  height: 14px;
+  background: radial-gradient(
+    ellipse,
+    rgba(15, 40, 70, 0.22) 0%,
+    transparent 70%
+  );
+  filter: blur(4px);
+  z-index: 1;
+}
+
+@keyframes robotPulseGlow {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.1);
+  }
+}
+
+@keyframes robotSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Dark pages (About) */
+body.robot-dark .robot-3d .robot-img {
+  mix-blend-mode: normal;
+  filter: drop-shadow(0 0 28px rgba(0, 255, 136, 0.25))
+    drop-shadow(0 24px 40px rgba(0, 0, 0, 0.45));
+  opacity: 0.92;
+}
+
+body.robot-dark .robot-3d .robot-glow {
+  background: radial-gradient(
+    ellipse,
+    rgba(0, 255, 136, 0.35) 0%,
+    transparent 70%
+  );
+}
+
+body.robot-dark .robot-3d .robot-rings {
+  border-color: rgba(0, 255, 136, 0.3);
+}
+
+@media (max-width: 1100px) {
+  .robot-rail {
+    width: min(28vw, 200px);
+    opacity: 0.55;
+  }
+  .robot-rail--left {
+    left: -2%;
+  }
+  .robot-rail--right {
+    right: -2%;
+  }
+}
+
+@media (max-width: 768px) {
+  .robot-rail {
+    width: min(36vw, 150px);
+    top: auto;
+    bottom: 2%;
+    transform: none;
+    opacity: 0.4;
+  }
+  .robot-rail--left {
+    left: -4%;
+  }
+  .robot-rail--right {
+    right: -4%;
+  }
+  .robot-3d .robot-rings {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .robot-3d .robot-glow,
+  .robot-3d .robot-rings,
+  .robot-3d .robot-rings::after {
+    animation: none !important;
+  }
+}
