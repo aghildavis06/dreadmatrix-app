@@ -1,18 +1,33 @@
 <!doctype html>
-<html lang="en" class="bg-[#0b0b0b]">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("dm-theme");
+          if (t !== "light" && t !== "dark") {
+            t = window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
     <link rel="icon" type="image/png" href="./images/favicon.png" />
-    <title>Dread Matrix — AI Systems Engineered for Scale</title>
+    <title>Dread Matrix — Software &amp; AI Engineering | Kochi</title>
     <meta
       name="description"
-      content="Dread Matrix builds AI-powered platforms, SaaS products, and intelligent automation. Kochi-based software engineering for ambitious companies."
+      content="Dread Matrix is a Kochi-based software engineering company building AI platforms, SaaS products, and intelligent automation for businesses across India and the GCC."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -21,16 +36,17 @@
         theme: {
           extend: {
             colors: {
-              matrix: "#0b0b0b",
-              gold: "#f0a500",
-              cyanx: "#5eead4",
-              mutedx: "#8c8c88",
-              surface: "#161616",
+              paper: "var(--bg)",
+              ink: "var(--ink)",
+              gold: "var(--gold)",
+              teal: "var(--teal)",
+              muted: "var(--muted)",
+              surface: "var(--surface)",
+              line: "var(--line)",
             },
             fontFamily: {
-              display: ['"Bebas Neue"', "sans-serif"],
-              body: ['"DM Sans"', "sans-serif"],
-              mono: ['"Space Mono"', "monospace"],
+              display: ['"Fraunces"', "Georgia", "serif"],
+              body: ['"Instrument Sans"', "sans-serif"],
             },
           },
         },
@@ -40,111 +56,83 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <style>
       :root {
-        --bg: #0b0b0b;
-        --gold: #f0a500;
-        --teal: #5eead4;
-        --muted: #8c8c88;
-        --line: rgba(255, 255, 255, 0.1);
+        --bg: #f5f6f8;
+        --ink: #14161c;
+        --gold: #b45309;
+        --teal: #0f766e;
+        --muted: #5c6478;
+        --line: #e2e5ec;
+        --surface: #ffffff;
+        --nav-bg: rgba(245, 246, 248, 0.88);
+        --preview-bg: #eef0f4;
+        --input-bg: #fafbfc;
+        --footer-bg: #14161c;
+        --footer-text: #ffffff;
+        --section-alt: #fafafb;
+        --glow-gold: rgba(180, 83, 9, 0.08);
+        --glow-teal: rgba(15, 118, 110, 0.07);
         --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        color-scheme: light;
+      }
+      [data-theme="dark"] {
+        --bg: #0f1115;
+        --ink: #f0f1f4;
+        --gold: #e8a04a;
+        --teal: #2dd4bf;
+        --muted: #9aa3b5;
+        --line: #2a2f3a;
+        --surface: #181b22;
+        --nav-bg: rgba(15, 17, 21, 0.88);
+        --preview-bg: #1c2029;
+        --input-bg: #12151b;
+        --footer-bg: #0a0c10;
+        --footer-text: #f0f1f4;
+        --section-alt: #14171e;
+        --glow-gold: rgba(232, 160, 74, 0.12);
+        --glow-teal: rgba(45, 212, 191, 0.1);
+        color-scheme: dark;
       }
       html {
         background: var(--bg);
+        scroll-behavior: smooth;
       }
       body {
-        font-family: "DM Sans", sans-serif;
-        color: #f5f5f3;
+        font-family: "Instrument Sans", sans-serif;
+        color: var(--ink);
         overflow-x: hidden;
-        cursor: none;
         -webkit-font-smoothing: antialiased;
+        background:
+          radial-gradient(ellipse 80% 50% at 10% -10%, var(--glow-gold), transparent 50%),
+          radial-gradient(ellipse 60% 40% at 90% 0%, var(--glow-teal), transparent 45%),
+          var(--bg);
+        transition: background-color 0.25s ease, color 0.25s ease;
       }
-      @media (hover: none), (pointer: coarse) {
-        body {
-          cursor: auto;
-        }
-        #cursor-dot,
-        #cursor-ring {
-          display: none !important;
-        }
+      a {
+        color: inherit;
+        text-decoration: none;
       }
 
-      #matrix-canvas {
-        position: fixed;
-        inset: 0;
-        z-index: 0;
-        pointer-events: none;
-        opacity: 0.35;
-      }
       .page-layer {
         position: relative;
         z-index: 1;
       }
 
-      #cursor-dot {
-        position: fixed;
-        width: 6px;
-        height: 6px;
-        background: var(--gold);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 9999;
-        transform: translate(-50%, -50%);
-        box-shadow: 0 0 12px var(--gold);
-        mix-blend-mode: screen;
-      }
-      #cursor-ring {
-        position: fixed;
-        width: 36px;
-        height: 36px;
-        border: 1px solid rgba(240, 165, 0, 0.5);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 9998;
-        transform: translate(-50%, -50%);
-        transition:
-          width 0.25s,
-          height 0.25s,
-          opacity 0.2s,
-          border-color 0.2s;
-      }
-      body:has(a:hover) #cursor-ring,
-      body:has(button:hover) #cursor-ring,
-      body:has(input:hover) #cursor-ring {
-        width: 54px;
-        height: 54px;
-        border-color: var(--teal);
-        opacity: 0.7;
+      .section-alt {
+        background: var(--section-alt);
       }
 
-      .glitch {
-        position: relative;
+      .site-footer {
+        background: var(--footer-bg);
+        color: var(--footer-text);
+        border-top: 1px solid var(--line);
       }
-      .glitch::before,
-      .glitch::after {
-        content: attr(data-text);
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        pointer-events: none;
+      .site-footer .nav-logo {
+        color: var(--footer-text);
       }
-      .glitch.is-glitching::before {
-        opacity: 0.7;
-        color: var(--teal);
-        transform: translate(2px, -1px);
-        clip-path: inset(20% 0 40% 0);
-      }
-      .glitch.is-glitching::after {
-        opacity: 0.6;
+      .site-footer a:hover {
         color: var(--gold);
-        transform: translate(-2px, 1px);
-        clip-path: inset(50% 0 10% 0);
       }
 
-      .reveal {
-        opacity: 0;
-        transform: translateY(28px);
-      }
-
-      /* Nav / hero / scrolly (core) */
       .site-nav {
         position: fixed;
         inset: 0 0 auto;
@@ -152,60 +140,94 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 1rem 2.5rem;
-        background: rgba(11, 11, 11, 0.72);
-        backdrop-filter: blur(16px);
+        padding: 0.9rem 2.5rem;
+        background: var(--nav-bg);
+        backdrop-filter: blur(14px);
         border-bottom: 1px solid var(--line);
       }
-      .nav-logo {
-        font-family: "Space Mono", monospace;
-        font-size: 0.72rem;
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
+      .nav-actions {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.75rem;
+      }
+      .theme-toggle {
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          background 0.2s,
+          color 0.2s;
+      }
+      .theme-toggle:hover {
+        border-color: var(--gold);
+        color: var(--gold);
+      }
+      .theme-toggle svg {
+        width: 18px;
+        height: 18px;
+      }
+      .theme-toggle .icon-moon {
+        display: none;
+      }
+      [data-theme="dark"] .theme-toggle .icon-sun {
+        display: none;
+      }
+      [data-theme="dark"] .theme-toggle .icon-moon {
+        display: block;
+      }
+      .nav-logo {
+        font-family: "Fraunces", Georgia, serif;
+        font-size: 1.15rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
       }
       .nav-logo::before {
         content: "";
-        width: 7px;
-        height: 7px;
+        width: 8px;
+        height: 8px;
         border-radius: 50%;
         background: var(--gold);
-        box-shadow: 0 0 12px var(--gold);
       }
       .nav-links {
         display: flex;
-        gap: 1.5rem;
-        font-family: "Space Mono", monospace;
-        font-size: 0.58rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+        gap: 1.75rem;
+        font-size: 0.9rem;
+        font-weight: 500;
         color: var(--muted);
       }
       .nav-links a:hover {
-        color: #fff;
+        color: var(--ink);
       }
       .nav-cta {
-        font-family: "Space Mono", monospace;
-        font-size: 0.62rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        padding: 0.65rem 1.15rem;
-        border: 1px solid rgba(255, 255, 255, 0.28);
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.65rem 1.2rem;
+        background: var(--ink);
+        color: var(--bg);
         border-radius: 999px;
       }
       .nav-cta:hover {
         background: var(--gold);
-        border-color: var(--gold);
-        color: #111;
+        color: #fff;
       }
       .nav-menu {
         display: none;
         background: none;
         border: 1px solid var(--line);
-        color: #fff;
+        color: var(--ink);
         padding: 0.5rem 0.75rem;
+        border-radius: 8px;
       }
 
       .hero {
@@ -213,343 +235,190 @@
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        padding: 7rem 2.5rem 4rem;
+        padding: 7.5rem 2.5rem 4.5rem;
         position: relative;
         overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(135deg, transparent 40%, rgba(180, 83, 9, 0.04) 100%),
+          url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 0H0V60' fill='none' stroke='%23e2e5ec' stroke-width='1'/%3E%3C/svg%3E");
+        opacity: 0.7;
+        pointer-events: none;
+      }
+      .hero > * {
+        position: relative;
+      }
+      .hero-brand {
+        font-family: "Fraunces", Georgia, serif;
+        font-size: clamp(3.2rem, 9vw, 7.5rem);
+        font-weight: 600;
+        line-height: 0.92;
+        letter-spacing: -0.03em;
+        margin-bottom: 1.25rem;
+        max-width: 12ch;
+      }
+      .hero-brand span {
+        color: var(--gold);
       }
       .hero-meta {
-        font-family: "Space Mono", monospace;
-        font-size: 0.65rem;
-        letter-spacing: 0.18em;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--gold);
-        margin-bottom: 1.25rem;
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-      }
-      .hero-meta::before {
-        content: "";
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--gold);
-      }
-      .hero-title {
-        font-family: "Bebas Neue", sans-serif;
-        font-size: clamp(3.5rem, 10vw, 8rem);
-        line-height: 0.9;
-        max-width: 14ch;
-        margin-bottom: 1.25rem;
-      }
-      .hero-title span {
-        color: var(--gold);
+        margin-bottom: 1rem;
       }
       .hero-desc {
-        font-size: 1.05rem;
-        line-height: 1.7;
+        font-size: 1.15rem;
+        line-height: 1.65;
         color: var(--muted);
-        max-width: 28rem;
+        max-width: 32rem;
         margin-bottom: 2rem;
       }
-      .btn-gold {
-        font-family: "Space Mono", monospace;
-        font-size: 0.65rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        padding: 0.85rem 1.5rem;
-        background: var(--gold);
-        color: #111;
+      .btn-primary {
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 0.9rem 1.5rem;
+        background: var(--ink);
+        color: var(--bg);
         border: none;
+        border-radius: 999px;
         display: inline-block;
       }
-      .btn-ghost {
-        font-family: "Space Mono", monospace;
-        font-size: 0.65rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        padding: 0.85rem 1.5rem;
-        background: transparent;
+      .btn-primary:hover {
+        background: var(--gold);
         color: #fff;
-        border: 1px solid rgba(255, 255, 255, 0.22);
+      }
+      .btn-secondary {
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 0.9rem 1.5rem;
+        background: transparent;
+        color: var(--ink);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
         display: inline-block;
+      }
+      .btn-secondary:hover {
+        border-color: var(--ink);
       }
 
-      /* Scrolly */
-      .scrolly-pin {
-        position: relative;
-        height: 100vh;
-        overflow: hidden;
-        background: rgba(11, 11, 11, 0.92);
-        border-top: 1px solid var(--line);
-        border-bottom: 1px solid var(--line);
-        transform: translateZ(0);
-      }
-      .scrolly-inner {
-        height: 100%;
-        display: grid;
-        grid-template-columns: minmax(200px, 0.85fr) 1.4fr minmax(220px, 1fr);
-        gap: 1.25rem;
-        padding: 6.5rem 2.5rem 2.5rem;
-        align-items: center;
-        max-width: 1400px;
-        margin: 0 auto;
-      }
-      .scrolly-rail {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        position: relative;
-        padding-left: 1.25rem;
-        align-self: stretch;
-      }
-      .scrolly-rail::before {
-        content: "";
-        position: absolute;
-        left: 0.35rem;
-        top: 0.5rem;
-        bottom: 0.5rem;
-        width: 1px;
-        background: rgba(255, 255, 255, 0.1);
-      }
-      .scrolly-rail-fill {
-        position: absolute;
-        left: 0.35rem;
-        top: 0.5rem;
-        width: 1px;
-        height: 0%;
-        background: var(--gold);
-        box-shadow: 0 0 8px rgba(240, 165, 0, 0.45);
-      }
-      .step-item {
-        position: relative;
-        padding: 1rem 0 1rem 1.25rem;
-        background: none;
-        border: none;
-        text-align: left;
-        color: var(--muted);
-        cursor: none;
-      }
-      .step-item::before {
-        content: "";
-        position: absolute;
-        left: -0.05rem;
-        top: 50%;
-        transform: translateY(-50%) scale(0.7);
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        border: 1.5px solid rgba(255, 255, 255, 0.25);
-        background: var(--bg);
-      }
-      .step-item.is-active {
-        color: #fff;
-      }
-      .step-item.is-active::before {
-        background: var(--gold);
-        border-color: var(--gold);
-        transform: translateY(-50%) scale(1);
-        box-shadow: 0 0 12px rgba(240, 165, 0, 0.45);
-      }
-      .step-num {
-        font-family: "Space Mono", monospace;
-        font-size: 0.55rem;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--gold);
-        opacity: 0.5;
-      }
-      .step-item.is-active .step-num {
-        opacity: 1;
-      }
-      .step-label {
-        font-family: "Space Mono", monospace;
-        font-size: 0.78rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-      .scrolly-stage {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 1;
-        max-height: min(68vh, 560px);
-        margin: 0 auto;
-        border: 1px solid var(--line);
-        background: radial-gradient(
-            circle at 50% 45%,
-            rgba(240, 165, 0, 0.07),
-            transparent 55%
-          ),
-          #161616;
-        overflow: hidden;
-        transform: translateZ(0);
-      }
-      .visual-panel {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 1.5rem;
-        opacity: 0;
-        visibility: hidden;
-        transform: translate3d(0, 24px, 0) scale(0.96);
-        will-change: opacity, transform;
-      }
-      .visual-panel.is-active {
-        visibility: visible;
-      }
-      .visual-panel svg {
-        width: 100%;
-        height: 100%;
-        max-width: 420px;
-      }
-      .stage-badge {
-        position: absolute;
-        top: 1rem;
-        left: 1rem;
-        z-index: 5;
-        font-family: "Space Mono", monospace;
-        font-size: 0.55rem;
+      .section-label {
+        font-size: 0.75rem;
+        font-weight: 600;
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: var(--gold);
-        padding: 0.4rem 0.75rem;
-        border: 1px solid rgba(240, 165, 0, 0.45);
-        border-radius: 999px;
-        background: rgba(11, 11, 11, 0.6);
+        margin-bottom: 0.75rem;
       }
-      .scrolly-copy {
-        position: relative;
-        min-height: 280px;
+      .section-title {
+        font-family: "Fraunces", Georgia, serif;
+        font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        margin-bottom: 1rem;
       }
-      .copy-panel {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+      .section-title span {
+        color: var(--gold);
+      }
+
+      .reveal {
         opacity: 0;
-        visibility: hidden;
-        transform: translate3d(0, 18px, 0);
+        transform: translateY(24px);
       }
-      .copy-panel.is-active {
-        visibility: visible;
+
+      .service-panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1.75rem;
+        height: 100%;
+        transition:
+          border-color 0.25s,
+          box-shadow 0.25s,
+          transform 0.3s var(--ease);
       }
-      .copy-proto {
-        font-family: "Space Mono", monospace;
-        font-size: 0.62rem;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
+      .service-panel:hover {
+        border-color: rgba(180, 83, 9, 0.35);
+        box-shadow: 0 16px 40px rgba(20, 22, 28, 0.06);
+        transform: translateY(-3px);
+      }
+      .service-num {
+        font-size: 0.75rem;
+        font-weight: 600;
         color: var(--gold);
-        margin-bottom: 1rem;
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-      }
-      .copy-proto::before {
-        content: "";
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--gold);
-      }
-      .copy-title {
-        font-family: "Bebas Neue", sans-serif;
-        font-size: clamp(2.4rem, 4.5vw, 4rem);
-        line-height: 0.92;
+        letter-spacing: 0.08em;
         margin-bottom: 1rem;
       }
-      .copy-title span {
-        color: var(--gold);
+      .service-panel h3 {
+        font-family: "Fraunces", Georgia, serif;
+        font-size: 1.55rem;
+        font-weight: 600;
+        margin-bottom: 0.65rem;
       }
-      .copy-desc {
+      .service-panel p {
         font-size: 0.95rem;
-        line-height: 1.7;
+        line-height: 1.65;
         color: var(--muted);
-        max-width: 22rem;
-        margin-bottom: 1.1rem;
+        margin-bottom: 1rem;
       }
-      .copy-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-      }
-      .copy-tag {
-        font-family: "Space Mono", monospace;
-        font-size: 0.55rem;
-        letter-spacing: 0.1em;
+      .tag {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
-        padding: 0.35rem 0.65rem;
+        padding: 0.3rem 0.55rem;
         border: 1px solid var(--line);
+        border-radius: 6px;
         color: var(--muted);
-      }
-      .progress-readout {
-        position: absolute;
-        bottom: 1.5rem;
-        right: 2.5rem;
-        font-family: "Space Mono", monospace;
-        font-size: 0.58rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      .progress-readout strong {
-        color: var(--gold);
-        font-weight: 400;
+        margin: 0 0.25rem 0.25rem 0;
       }
 
-      .draw-line {
-        stroke-dasharray: 1;
-        stroke-dashoffset: 1;
-      }
-
-      /* Glass cards */
-      .glass {
-        background: rgba(22, 22, 22, 0.65);
-        border: 1px solid var(--line);
-        backdrop-filter: blur(14px);
-      }
-
-      /* Projects */
       .work-filter {
-        font-family: "Space Mono", monospace;
-        font-size: 0.55rem;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        padding: 0.55rem 0.95rem;
-        border: 1px solid rgba(255, 255, 255, 0.15);
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border: 1.5px solid var(--line);
         border-radius: 999px;
         color: var(--muted);
         background: transparent;
-        cursor: none;
+        cursor: pointer;
         transition:
           color 0.2s,
           border-color 0.2s,
           background 0.2s;
       }
       .work-filter:hover {
-        color: #fff;
-        border-color: rgba(255, 255, 255, 0.35);
+        color: var(--ink);
+        border-color: #c5c9d4;
       }
       .work-filter.is-active {
-        color: #111;
-        background: var(--gold);
-        border-color: var(--gold);
+        color: var(--bg);
+        background: var(--ink);
+        border-color: var(--ink);
       }
       .project-card {
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
         transition:
           border-color 0.3s,
           transform 0.35s var(--ease),
           box-shadow 0.35s;
       }
       .project-card:hover {
-        border-color: rgba(240, 165, 0, 0.45);
+        border-color: rgba(180, 83, 9, 0.4);
         transform: translateY(-4px);
-        box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+        box-shadow: 0 18px 44px rgba(20, 22, 28, 0.08);
       }
       .project-card.is-hidden {
         display: none;
@@ -559,183 +428,130 @@
         height: 180px;
         overflow: hidden;
         border-bottom: 1px solid var(--line);
-        background: #101010;
+        background: var(--preview-bg);
       }
       .project-preview svg {
         width: 100%;
         height: 100%;
         display: block;
       }
+      [data-theme="dark"] .project-preview svg {
+        opacity: 0.92;
+        filter: brightness(0.85) contrast(1.05);
+      }
       .project-status {
         position: absolute;
         top: 0.75rem;
         right: 0.75rem;
-        font-family: "Space Mono", monospace;
-        font-size: 0.5rem;
-        letter-spacing: 0.14em;
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        padding: 0.35rem 0.55rem;
+        padding: 0.35rem 0.6rem;
         border-radius: 999px;
-        background: rgba(11, 11, 11, 0.85);
-        border: 1px solid rgba(240, 165, 0, 0.45);
+        background: rgba(255, 255, 255, 0.92);
+        border: 1px solid var(--line);
         color: var(--gold);
       }
+      [data-theme="dark"] .project-status {
+        background: rgba(24, 27, 34, 0.92);
+      }
       .stack-chip {
-        font-family: "Space Mono", monospace;
-        font-size: 0.5rem;
-        letter-spacing: 0.1em;
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
         padding: 0.3rem 0.5rem;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 4px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
         color: var(--muted);
       }
 
-      /* Terminal tabs */
-      .term-tab.active {
-        color: #111;
-        background: var(--gold);
-        border-color: var(--gold);
-      }
-      .code-block {
-        font-family: "Space Mono", monospace;
-        font-size: 0.78rem;
-        line-height: 1.65;
-        white-space: pre-wrap;
-      }
-      .tok-kw {
-        color: #c084fc;
-      }
-      .tok-fn {
-        color: #5eead4;
-      }
-      .tok-str {
-        color: #86efac;
-      }
-      .tok-cm {
-        color: #6b7280;
-      }
-      .tok-num {
-        color: #f0a500;
-      }
-      .copy-flash {
-        animation: copyFlash 0.6s ease;
-      }
-      @keyframes copyFlash {
-        0% {
-          box-shadow: 0 0 0 0 rgba(240, 165, 0, 0.7);
-        }
-        100% {
-          box-shadow: 0 0 0 18px rgba(240, 165, 0, 0);
-        }
+      .metric-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 1.5rem;
       }
 
-      /* Orbit */
-      .orbit-ring {
-        animation: spinOrbit 40s linear infinite;
+      .process-step {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1.25rem;
+        padding: 1.5rem 0;
+        border-bottom: 1px solid var(--line);
       }
-      .orbit-ring.reverse {
-        animation-direction: reverse;
-        animation-duration: 55s;
+      .process-step:last-child {
+        border-bottom: none;
       }
-      @keyframes spinOrbit {
-        to {
-          transform: rotate(360deg);
-        }
+      .process-num {
+        font-family: "Fraunces", Georgia, serif;
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: var(--gold);
+        line-height: 1;
+        min-width: 2.5rem;
       }
-      .orbit-slot {
-        position: absolute;
-        width: 0;
-        height: 0;
+
+      .tech-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.65rem 1.1rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--ink);
       }
-      .orbit-slot .orbit-item {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        animation: counterSpin 40s linear infinite;
-        white-space: nowrap;
+
+      .contact-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 2rem;
       }
-      .orbit-ring.reverse .orbit-slot .orbit-item {
-        animation-direction: reverse;
-        animation-duration: 55s;
+      .form-input {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: var(--ink);
+        background: var(--input-bg);
+        outline: none;
       }
-      @keyframes counterSpin {
-        to {
-          transform: translate(-50%, -50%) rotate(-360deg);
-        }
+      .form-input:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
       }
+      .form-label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+        color: var(--ink);
+      }
+
       .marquee-track {
         display: flex;
         gap: 2rem;
         width: max-content;
-        animation: marquee 32s linear infinite;
+        animation: marquee 36s linear infinite;
       }
-
-      /* Sliders */
-      input[type="range"] {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 100%;
-        height: 4px;
-        background: rgba(255, 255, 255, 0.12);
-        border-radius: 99px;
-        outline: none;
-        cursor: none;
-      }
-      input[type="range"]::-webkit-slider-thumb {
-        -webkit-appearance: none;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: var(--gold);
-        box-shadow: 0 0 16px rgba(240, 165, 0, 0.7);
-        border: 2px solid #111;
-      }
-
-      .term-cta input {
-        caret-color: var(--gold);
-      }
-      .blink-cursor {
-        animation: blink 1s step-end infinite;
-      }
-      @keyframes blink {
-        50% {
-          opacity: 0;
+      @keyframes marquee {
+        to {
+          transform: translateX(-50%);
         }
       }
 
       @media (prefers-reduced-motion: reduce) {
-        .orbit-ring,
-        .orbit-slot .orbit-item,
-        .marquee-track,
-        .blink-cursor {
+        .marquee-track {
           animation: none !important;
         }
       }
 
-      @media (max-width: 1024px) {
-        .scrolly-inner {
-          grid-template-columns: 1fr 1.2fr;
-          padding: 5.5rem 1.5rem 1.5rem;
-        }
-        .scrolly-rail {
-          grid-column: 1 / -1;
-          flex-direction: row;
-          flex-wrap: wrap;
-          padding-left: 0;
-        }
-        .scrolly-rail::before,
-        .scrolly-rail-fill {
-          display: none;
-        }
-        .step-item::before {
-          display: none;
-        }
-        .step-item.is-active {
-          color: var(--gold);
-        }
-      }
       @media (max-width: 720px) {
         .site-nav {
           padding: 0.85rem 1.1rem;
@@ -749,232 +565,140 @@
         .hero {
           padding: 5.5rem 1.25rem 2.5rem;
         }
-        .scrolly-inner {
-          grid-template-columns: 1fr;
-          padding: 5rem 1.1rem 4rem;
-        }
-        .scrolly-stage {
-          max-height: 40vh;
-          aspect-ratio: 4/3;
-        }
-        .scrolly-copy {
-          min-height: 200px;
-          position: relative;
-        }
-        .copy-panel {
-          position: relative;
-          inset: auto;
-        }
-        .copy-panel:not(.is-active) {
-          display: none;
-        }
-        body {
-          cursor: auto;
-        }
       }
     </style>
   </head>
-  <body class="bg-matrix">
-    <canvas id="matrix-canvas" aria-hidden="true"></canvas>
-    <div id="cursor-dot"></div>
-    <div id="cursor-ring"></div>
-
+  <body>
     <div class="page-layer">
       <nav class="site-nav" aria-label="Main">
         <a href="#top" class="nav-logo">Dread Matrix</a>
         <div class="nav-links">
-          <a href="#showcase">Systems</a>
+          <a href="#services">Services</a>
           <a href="#work">Work</a>
-          <a href="#metrics">Metrics</a>
-          <a href="#playground">Playground</a>
-          <a href="#ecosystem">Ecosystem</a>
+          <a href="#process">Process</a>
+          <a href="#stack">Technology</a>
           <a href="about.html">About</a>
         </div>
-        <a href="#engage" class="nav-cta">Engage ↗</a>
-        <button class="nav-menu" type="button" id="navMenu">☰</button>
+        <div class="nav-actions">
+          <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode">
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5z" />
+            </svg>
+          </button>
+          <a href="#contact" class="nav-cta">Contact us</a>
+          <button class="nav-menu" type="button" id="navMenu" aria-label="Menu">☰</button>
+        </div>
       </nav>
 
-      <!-- Hero -->
       <header class="hero" id="top">
-        <div class="hero-meta reveal">Protocol — DM.AI · Kochi</div>
-        <h1
-          class="hero-title glitch reveal"
-          data-text="Build with Intelligence."
-        >
-          Build with<br /><span>Intelligence.</span>
+        <p class="hero-meta reveal">Software engineering · Kochi, Kerala</p>
+        <h1 class="hero-brand reveal">
+          Dread<br /><span>Matrix</span>
         </h1>
         <p class="hero-desc reveal">
-          Software engineering for AI platforms, SaaS, and automation — precision
-          systems shipped from Kochi to the world.
+          We design and ship AI-powered platforms, SaaS products, and automation
+          systems for companies that need reliable engineering — not slide decks.
         </p>
-        <div class="flex flex-wrap gap-3 mb-12 reveal">
-          <a href="#showcase" class="btn-gold">Enter Systems</a>
-          <a href="#work" class="btn-ghost">View Projects</a>
+        <div class="flex flex-wrap gap-3 mb-10 reveal">
+          <a href="#contact" class="btn-primary">Start a project</a>
+          <a href="#work" class="btn-secondary">See our work</a>
+        </div>
+        <div class="flex flex-wrap gap-8 text-sm text-muted reveal border-t border-line pt-6 max-w-2xl">
+          <div>
+            <div class="font-display text-2xl text-ink font-semibold">10+</div>
+            <div>Engineers</div>
+          </div>
+          <div>
+            <div class="font-display text-2xl text-ink font-semibold">5+</div>
+            <div>Products shipped</div>
+          </div>
+          <div>
+            <div class="font-display text-2xl text-ink font-semibold">100%</div>
+            <div>Client retention</div>
+          </div>
+          <div>
+            <div class="font-display text-2xl text-ink font-semibold">Kochi</div>
+            <div>HQ · Remote-friendly</div>
+          </div>
         </div>
       </header>
 
-      <!-- ═══ SCROLLY SHOWCASE ═══ -->
-      <section class="scrolly relative" id="showcase">
-        <div class="scrolly-pin" id="scrollyPin">
-          <div class="scrolly-inner">
-            <aside class="scrolly-rail">
-              <div class="scrolly-rail-fill" id="railFill"></div>
-              <button class="step-item is-active" type="button" data-step="0">
-                <div class="step-num">01</div>
-                <div class="step-label">Systems</div>
-              </button>
-              <button class="step-item" type="button" data-step="1">
-                <div class="step-num">02</div>
-                <div class="step-label">Knowledge</div>
-              </button>
-              <button class="step-item" type="button" data-step="2">
-                <div class="step-num">03</div>
-                <div class="step-label">Automation</div>
-              </button>
-              <button class="step-item" type="button" data-step="3">
-                <div class="step-num">04</div>
-                <div class="step-label">Stack</div>
-              </button>
-            </aside>
-
-            <div class="scrolly-stage" id="scrollyStage">
-              <div class="stage-badge" id="stageBadge">SYS // 01</div>
-
-              <!-- Systems with draw lines -->
-              <div class="visual-panel is-active" data-visual="0">
-                <svg id="systemsSvg" viewBox="0 0 400 400" fill="none">
-                  <circle cx="200" cy="200" r="120" stroke="#f0a500" stroke-opacity="0.2" stroke-width="1" />
-                  <circle cx="200" cy="200" r="80" stroke="#5eead4" stroke-opacity="0.25" stroke-width="1" />
-                  <circle cx="200" cy="200" r="28" fill="#161616" stroke="#f0a500" stroke-width="1.5" />
-                  <text x="200" y="205" text-anchor="middle" fill="#f0a500" font-family="Space Mono, monospace" font-size="10">API</text>
-                  <g id="sysLines" stroke="#5eead4" stroke-opacity="0.65" stroke-width="1.4">
-                    <line class="draw-line" x1="200" y1="172" x2="200" y2="100" />
-                    <line class="draw-line" x1="224" y1="186" x2="290" y2="140" />
-                    <line class="draw-line" x1="224" y1="214" x2="290" y2="260" />
-                    <line class="draw-line" x1="200" y1="228" x2="200" y2="300" />
-                    <line class="draw-line" x1="176" y1="214" x2="110" y2="260" />
-                    <line class="draw-line" x1="176" y1="186" x2="110" y2="140" />
-                  </g>
-                  <circle cx="200" cy="95" r="14" fill="#0b0b0b" stroke="#f0a500" />
-                  <circle cx="295" cy="135" r="14" fill="#0b0b0b" stroke="#5eead4" />
-                  <circle cx="295" cy="265" r="14" fill="#0b0b0b" stroke="#f0a500" />
-                  <circle cx="200" cy="305" r="14" fill="#0b0b0b" stroke="#5eead4" />
-                  <circle cx="105" cy="265" r="14" fill="#0b0b0b" stroke="#f0a500" />
-                  <circle cx="105" cy="135" r="14" fill="#0b0b0b" stroke="#5eead4" />
-                  <text x="200" y="360" text-anchor="middle" fill="#8c8c88" font-family="Space Mono, monospace" font-size="11">LLM · AGENTS · EVALS</text>
-                </svg>
+      <!-- Services -->
+      <section id="services" class="relative py-24 px-6 md:px-10 border-t border-line">
+        <div class="max-w-6xl mx-auto">
+          <p class="section-label reveal">What we do</p>
+          <h2 class="section-title reveal">
+            Engineering services built<br />for <span>production</span>
+          </h2>
+          <p class="text-muted max-w-xl mb-12 reveal">
+            From first MVP to multi-region platforms — we partner with founders and
+            product teams who need senior engineers who own outcomes.
+          </p>
+          <div class="grid md:grid-cols-2 gap-5">
+            <article class="service-panel reveal">
+              <div class="service-num">01</div>
+              <h3>AI product engineering</h3>
+              <p>
+                LLM copilots, private model deployments, evaluation pipelines, and
+                guardrails — wired into your product with measurable quality, not demos.
+              </p>
+              <div>
+                <span class="tag">LLM</span><span class="tag">Agents</span><span class="tag">Evals</span>
               </div>
-
-              <div class="visual-panel" data-visual="1">
-                <svg viewBox="0 0 400 400" fill="none">
-                  <ellipse cx="200" cy="90" rx="90" ry="28" fill="#161616" stroke="#f0a500" stroke-width="1.5" />
-                  <path d="M110 90 V160 C110 175 150 190 200 190 C250 190 290 175 290 160 V90" fill="#0b0b0b" stroke="#f0a500" stroke-opacity="0.6" />
-                  <ellipse cx="200" cy="160" rx="90" ry="28" fill="none" stroke="#f0a500" stroke-opacity="0.4" />
-                  <path d="M110 160 V230 C110 245 150 260 200 260 C250 260 290 245 290 230 V160" fill="#0b0b0b" stroke="#5eead4" stroke-opacity="0.55" />
-                  <ellipse cx="200" cy="230" rx="90" ry="28" fill="none" stroke="#5eead4" stroke-opacity="0.4" />
-                  <path d="M110 230 V300 C110 315 150 330 200 330 C250 330 290 315 290 300 V230" fill="#0b0b0b" stroke="#f0a500" stroke-opacity="0.45" />
-                  <ellipse cx="200" cy="300" rx="90" ry="28" fill="#161616" stroke="#f0a500" stroke-opacity="0.5" />
-                  <text x="200" y="370" text-anchor="middle" fill="#8c8c88" font-family="Space Mono, monospace" font-size="11">INGEST → EMBED → RETRIEVE</text>
-                </svg>
+            </article>
+            <article class="service-panel reveal">
+              <div class="service-num">02</div>
+              <h3>Knowledge &amp; RAG systems</h3>
+              <p>
+                Retrieval pipelines that turn documents, tickets, and internal data into
+                a trusted answer layer with citations and access control.
+              </p>
+              <div>
+                <span class="tag">RAG</span><span class="tag">Vector DB</span><span class="tag">Embeddings</span>
               </div>
-
-              <div class="visual-panel" data-visual="2">
-                <svg viewBox="0 0 400 400" fill="none">
-                  <rect x="40" y="70" width="100" height="56" rx="8" fill="#161616" stroke="#f0a500" />
-                  <text x="90" y="103" text-anchor="middle" fill="#f0a500" font-family="Space Mono, monospace" font-size="12">INPUT</text>
-                  <path d="M140 98 H185" stroke="#5eead4" stroke-width="1.5" />
-                  <rect x="185" y="70" width="100" height="56" rx="8" fill="#161616" stroke="#5eead4" />
-                  <text x="235" y="103" text-anchor="middle" fill="#5eead4" font-family="Space Mono, monospace" font-size="12">AGENT</text>
-                  <path d="M285 98 H325" stroke="#f0a500" stroke-width="1.5" />
-                  <rect x="325" y="70" width="40" height="56" rx="8" fill="#161616" stroke="#f0a500" />
-                  <text x="345" y="103" text-anchor="middle" fill="#f0a500" font-size="14">✓</text>
-                  <rect x="140" y="168" width="190" height="48" rx="8" fill="#0b0b0b" stroke="#ffffff" stroke-opacity="0.2" />
-                  <text x="235" y="197" text-anchor="middle" fill="#8c8c88" font-family="Space Mono, monospace" font-size="11">PIPELINE / QUEUE</text>
-                  <rect x="50" y="256" width="90" height="48" rx="8" fill="#161616" stroke="#f0a500" stroke-opacity="0.6" />
-                  <text x="95" y="285" text-anchor="middle" fill="#f0a500" font-family="Space Mono, monospace" font-size="10">CRM</text>
-                  <rect x="155" y="256" width="90" height="48" rx="8" fill="#161616" stroke="#5eead4" stroke-opacity="0.6" />
-                  <text x="200" y="285" text-anchor="middle" fill="#5eead4" font-family="Space Mono, monospace" font-size="10">INBOX</text>
-                  <rect x="260" y="256" width="90" height="48" rx="8" fill="#161616" stroke="#f0a500" stroke-opacity="0.6" />
-                  <text x="305" y="285" text-anchor="middle" fill="#f0a500" font-family="Space Mono, monospace" font-size="10">OPS</text>
-                </svg>
+            </article>
+            <article class="service-panel reveal">
+              <div class="service-num">03</div>
+              <h3>Intelligent automation</h3>
+              <p>
+                Support, sales, and ops agents connected to CRM, inbox, and internal
+                tools — reducing manual work while keeping humans in the loop.
+              </p>
+              <div>
+                <span class="tag">Support</span><span class="tag">Sales</span><span class="tag">Ops</span>
               </div>
-
-              <div class="visual-panel" data-visual="3">
-                <svg viewBox="0 0 400 400" fill="none">
-                  <rect x="130" y="36" width="140" height="42" rx="8" fill="#161616" stroke="#f0a500" />
-                  <text x="200" y="62" text-anchor="middle" fill="#f0a500" font-family="Space Mono, monospace" font-size="12">CLIENT</text>
-                  <rect x="70" y="104" width="110" height="42" rx="8" fill="#161616" stroke="#5eead4" />
-                  <text x="125" y="130" text-anchor="middle" fill="#5eead4" font-family="Space Mono, monospace" font-size="11">NEXT.JS</text>
-                  <rect x="220" y="104" width="110" height="42" rx="8" fill="#161616" stroke="#f0a500" />
-                  <text x="275" y="130" text-anchor="middle" fill="#f0a500" font-family="Space Mono, monospace" font-size="11">API</text>
-                  <rect x="70" y="172" width="110" height="42" rx="8" fill="#161616" stroke="#f0a500" stroke-opacity="0.7" />
-                  <text x="125" y="198" text-anchor="middle" fill="#f0a500" font-family="Space Mono, monospace" font-size="11">LLM</text>
-                  <rect x="220" y="172" width="110" height="42" rx="8" fill="#161616" stroke="#5eead4" stroke-opacity="0.7" />
-                  <text x="275" y="198" text-anchor="middle" fill="#5eead4" font-family="Space Mono, monospace" font-size="11">RAG</text>
-                  <rect x="100" y="240" width="200" height="42" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.25" />
-                  <text x="200" y="266" text-anchor="middle" fill="#f5f5f3" font-family="Space Mono, monospace" font-size="11">POSTGRES · REDIS · S3</text>
-                  <rect x="100" y="308" width="200" height="42" rx="8" fill="#161616" stroke="#f0a500" stroke-opacity="0.5" />
-                  <text x="200" y="334" text-anchor="middle" fill="#f0a500" font-family="Space Mono, monospace" font-size="11">AWS · K8s · CI/CD</text>
-                </svg>
+            </article>
+            <article class="service-panel reveal">
+              <div class="service-num">04</div>
+              <h3>Full-stack platforms &amp; SaaS</h3>
+              <p>
+                Web apps, APIs, and cloud infrastructure on React, Next.js, Node,
+                Python, and AWS — designed to scale with your business.
+              </p>
+              <div>
+                <span class="tag">React</span><span class="tag">AWS</span><span class="tag">PostgreSQL</span>
               </div>
-            </div>
-
-            <div class="scrolly-copy">
-              <article class="copy-panel is-active" data-copy="0">
-                <div class="copy-proto">Systems — Online</div>
-                <h2 class="copy-title">AI That<br /><span>Ships.</span></h2>
-                <p class="copy-desc">LLM copilots, private deployments, guardrails, and evals — production intelligence wired into your product.</p>
-                <div class="copy-tags">
-                  <span class="copy-tag">LLM</span><span class="copy-tag">Agents</span><span class="copy-tag">Evals</span>
-                </div>
-              </article>
-              <article class="copy-panel" data-copy="1">
-                <div class="copy-proto">Knowledge OS</div>
-                <h2 class="copy-title">Grounded<br /><span>Answers.</span></h2>
-                <p class="copy-desc">RAG pipelines that turn docs, tickets, and data into a trusted knowledge layer.</p>
-                <div class="copy-tags">
-                  <span class="copy-tag">RAG</span><span class="copy-tag">Vector DB</span><span class="copy-tag">Embeddings</span>
-                </div>
-              </article>
-              <article class="copy-panel" data-copy="2">
-                <div class="copy-proto">Automation Grid</div>
-                <h2 class="copy-title">Agents at<br /><span>Work.</span></h2>
-                <p class="copy-desc">Support, sales, ops agents connected to CRM, inbox, and pipelines.</p>
-                <div class="copy-tags">
-                  <span class="copy-tag">Support</span><span class="copy-tag">Sales</span><span class="copy-tag">Ops</span>
-                </div>
-              </article>
-              <article class="copy-panel" data-copy="3">
-                <div class="copy-proto">Engineering Core</div>
-                <h2 class="copy-title">Full-Stack<br /><span>+ AI Native.</span></h2>
-                <p class="copy-desc">React, Next.js, Node, Python, AWS, Kubernetes — extended with modern AI infra.</p>
-                <div class="copy-tags">
-                  <span class="copy-tag">React</span><span class="copy-tag">AWS</span><span class="copy-tag">OpenAI</span>
-                </div>
-              </article>
-            </div>
-          </div>
-          <div class="progress-readout">
-            SEQ <strong id="seqLabel">01</strong> / 04 · <span id="pctLabel">0%</span>
+            </article>
           </div>
         </div>
       </section>
 
-      <!-- ═══ COMPLETED PROJECTS ═══ -->
-      <section id="work" class="relative py-24 px-6 md:px-10 border-t border-white/10">
+      <!-- Work -->
+      <section id="work" class="relative py-24 px-6 md:px-10 border-t border-line section-alt">
         <div class="max-w-6xl mx-auto">
           <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
             <div>
-              <div class="copy-proto reveal mb-4">Portfolio — Shipped</div>
-              <h2
-                class="font-display text-5xl md:text-6xl leading-none reveal glitch"
-                data-text="Completed Projects"
-              >
-                Completed <span class="text-gold">Projects</span>
+              <p class="section-label reveal">Selected work</p>
+              <h2 class="section-title reveal">
+                Projects we’ve <span>shipped</span>
               </h2>
-              <p class="text-mutedx max-w-lg mt-4 reveal">
-                Production systems delivered for clients across healthcare, fintech, commerce, and
-                enterprise AI — engineered in Kochi, deployed globally.
+              <p class="text-muted max-w-lg mt-2 reveal">
+                Production systems for healthcare, fintech, retail, logistics, and
+                enterprise teams — engineered in Kochi, deployed globally.
               </p>
             </div>
             <div class="flex flex-wrap gap-2 reveal" id="workFilters" role="tablist" aria-label="Filter projects">
@@ -987,34 +711,30 @@
           </div>
 
           <div class="grid md:grid-cols-2 gap-5" id="workGrid">
-            <!-- 01 -->
-            <article class="project-card glass rounded-xl reveal" data-cats="ai platform">
+            <article class="project-card reveal" data-cats="ai platform">
               <div class="project-preview">
-                <span class="project-status">Shipped · 2026</span>
+                <span class="project-status">Delivered · 2026</span>
                 <svg viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <rect width="480" height="180" fill="#0d0d0d" />
-                  <rect x="24" y="24" width="160" height="132" rx="8" fill="#161616" stroke="#f0a500" stroke-opacity="0.35" />
-                  <rect x="40" y="40" width="90" height="8" rx="2" fill="#f0a500" fill-opacity="0.7" />
-                  <rect x="40" y="58" width="128" height="6" rx="2" fill="#5eead4" fill-opacity="0.35" />
-                  <rect x="40" y="72" width="110" height="6" rx="2" fill="#ffffff" fill-opacity="0.12" />
-                  <circle cx="72" cy="120" r="22" fill="none" stroke="#f0a500" stroke-width="3" stroke-dasharray="40 80" />
-                  <text x="72" y="124" text-anchor="middle" fill="#f0a500" font-family="Space Mono, monospace" font-size="10">94%</text>
-                  <rect x="204" y="24" width="252" height="60" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.08" />
-                  <rect x="220" y="40" width="140" height="8" rx="2" fill="#5eead4" fill-opacity="0.5" />
-                  <rect x="220" y="56" width="200" height="6" rx="2" fill="#ffffff" fill-opacity="0.1" />
-                  <rect x="204" y="96" width="120" height="60" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.08" />
-                  <rect x="336" y="96" width="120" height="60" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.08" />
-                  <rect x="220" y="120" width="70" height="18" rx="4" fill="#f0a500" fill-opacity="0.85" />
+                  <rect width="480" height="180" fill="#eef0f4" />
+                  <rect x="24" y="24" width="160" height="132" rx="8" fill="#fff" stroke="#b45309" stroke-opacity="0.35" />
+                  <rect x="40" y="40" width="90" height="8" rx="2" fill="#b45309" fill-opacity="0.7" />
+                  <rect x="40" y="58" width="128" height="6" rx="2" fill="#0f766e" fill-opacity="0.4" />
+                  <rect x="40" y="72" width="110" height="6" rx="2" fill="#14161c" fill-opacity="0.1" />
+                  <circle cx="72" cy="120" r="22" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="40 80" />
+                  <text x="72" y="124" text-anchor="middle" fill="#b45309" font-family="Instrument Sans, sans-serif" font-size="10" font-weight="600">94%</text>
+                  <rect x="204" y="24" width="252" height="60" rx="8" fill="#fff" stroke="#e2e5ec" />
+                  <rect x="220" y="40" width="140" height="8" rx="2" fill="#0f766e" fill-opacity="0.45" />
+                  <rect x="204" y="96" width="120" height="60" rx="8" fill="#fff" stroke="#e2e5ec" />
+                  <rect x="336" y="96" width="120" height="60" rx="8" fill="#fff" stroke="#e2e5ec" />
                 </svg>
               </div>
               <div class="p-6 flex flex-col flex-1">
-                <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-2">
-                  Healthcare · AI Agents
-                </div>
-                <h3 class="font-display text-3xl leading-none mb-3">Meridian Triage</h3>
-                <p class="text-sm text-mutedx leading-relaxed mb-4 flex-1">
-                  Clinical intake assistant that routes patient queries, drafts EMR summaries, and
-                  escalates critical cases — cut average triage time from 18 min to under 4.
+                <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-2">Healthcare · AI agents</div>
+                <h3 class="font-display text-2xl font-semibold mb-3">Meridian Triage</h3>
+                <p class="text-sm text-muted leading-relaxed mb-4 flex-1">
+                  Clinical intake assistant that routes patient queries, drafts EMR
+                  summaries, and escalates critical cases — cutting average triage time
+                  from 18 minutes to under 4.
                 </p>
                 <div class="flex flex-wrap gap-2 mb-4">
                   <span class="stack-chip">Python</span>
@@ -1022,37 +742,32 @@
                   <span class="stack-chip">FastAPI</span>
                   <span class="stack-chip">AWS</span>
                 </div>
-                <div class="flex items-center justify-between border-t border-white/10 pt-4">
-                  <span class="font-mono text-[0.6rem] tracking-widest uppercase text-cyanx">−78% wait time</span>
-                  <a href="#engage" class="font-mono text-[0.6rem] tracking-widest uppercase text-gold hover:underline">Discuss similar →</a>
+                <div class="flex items-center justify-between border-t border-line pt-4">
+                  <span class="text-xs font-semibold uppercase tracking-wide text-teal">−78% wait time</span>
+                  <a href="#contact" class="text-xs font-semibold uppercase tracking-wide text-gold hover:underline">Discuss similar →</a>
                 </div>
               </div>
             </article>
 
-            <!-- 02 -->
-            <article class="project-card glass rounded-xl reveal" data-cats="saas platform">
+            <article class="project-card reveal" data-cats="saas platform">
               <div class="project-preview">
-                <span class="project-status">Shipped · 2026</span>
+                <span class="project-status">Delivered · 2026</span>
                 <svg viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <rect width="480" height="180" fill="#0c0c0c" />
-                  <rect x="0" y="0" width="72" height="180" fill="#141414" />
-                  <rect x="16" y="24" width="40" height="6" rx="2" fill="#f0a500" />
-                  <rect x="16" y="48" width="40" height="4" rx="1" fill="#ffffff" fill-opacity="0.2" />
-                  <rect x="16" y="62" width="40" height="4" rx="1" fill="#ffffff" fill-opacity="0.12" />
-                  <rect x="16" y="76" width="40" height="4" rx="1" fill="#5eead4" fill-opacity="0.5" />
-                  <polyline points="100,140 140,110 180,120 220,70 280,90 320,50 380,65 440,40" fill="none" stroke="#5eead4" stroke-width="2" />
-                  <polyline points="100,150 150,130 200,135 250,100 310,115 370,85 440,95" fill="none" stroke="#f0a500" stroke-width="1.5" stroke-opacity="0.7" />
-                  <circle cx="320" cy="50" r="4" fill="#5eead4" />
+                  <rect width="480" height="180" fill="#e8ebf0" />
+                  <rect x="0" y="0" width="72" height="180" fill="#fff" />
+                  <rect x="16" y="24" width="40" height="6" rx="2" fill="#b45309" />
+                  <rect x="16" y="48" width="40" height="4" rx="1" fill="#14161c" fill-opacity="0.15" />
+                  <rect x="16" y="62" width="40" height="4" rx="1" fill="#14161c" fill-opacity="0.1" />
+                  <polyline points="100,140 140,110 180,120 220,70 280,90 320,50 380,65 440,40" fill="none" stroke="#0f766e" stroke-width="2" />
+                  <polyline points="100,150 150,130 200,135 250,100 310,115 370,85 440,95" fill="none" stroke="#b45309" stroke-width="1.5" stroke-opacity="0.7" />
                 </svg>
               </div>
               <div class="p-6 flex flex-col flex-1">
-                <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-2">
-                  Fintech · SaaS
-                </div>
-                <h3 class="font-display text-3xl leading-none mb-3">LedgerFlow</h3>
-                <p class="text-sm text-mutedx leading-relaxed mb-4 flex-1">
-                  Multi-ledger reconciliation platform for a Gulf payments firm — real-time matching
-                  across banks, wallets, and PSP feeds with audit-grade exports.
+                <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-2">Fintech · SaaS</div>
+                <h3 class="font-display text-2xl font-semibold mb-3">LedgerFlow</h3>
+                <p class="text-sm text-muted leading-relaxed mb-4 flex-1">
+                  Multi-ledger reconciliation for a Gulf payments firm — real-time matching
+                  across banks, wallets, and PSP feeds with audit-ready exports.
                 </p>
                 <div class="flex flex-wrap gap-2 mb-4">
                   <span class="stack-chip">Node.js</span>
@@ -1060,39 +775,34 @@
                   <span class="stack-chip">Redis</span>
                   <span class="stack-chip">React</span>
                 </div>
-                <div class="flex items-center justify-between border-t border-white/10 pt-4">
-                  <span class="font-mono text-[0.6rem] tracking-widest uppercase text-cyanx">2.1M tx / day</span>
-                  <a href="#engage" class="font-mono text-[0.6rem] tracking-widest uppercase text-gold hover:underline">Discuss similar →</a>
+                <div class="flex items-center justify-between border-t border-line pt-4">
+                  <span class="text-xs font-semibold uppercase tracking-wide text-teal">2.1M tx / day</span>
+                  <a href="#contact" class="text-xs font-semibold uppercase tracking-wide text-gold hover:underline">Discuss similar →</a>
                 </div>
               </div>
             </article>
 
-            <!-- 03 -->
-            <article class="project-card glass rounded-xl reveal" data-cats="commerce ai">
+            <article class="project-card reveal" data-cats="commerce ai">
               <div class="project-preview">
-                <span class="project-status">Shipped · 2026</span>
+                <span class="project-status">Delivered · 2026</span>
                 <svg viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <rect width="480" height="180" fill="#0d0d0d" />
-                  <rect x="24" y="28" width="130" height="124" rx="10" fill="#161616" stroke="#ffffff" stroke-opacity="0.1" />
-                  <rect x="40" y="44" width="98" height="70" rx="6" fill="#1c1c1c" />
-                  <rect x="40" y="126" width="60" height="8" rx="2" fill="#f0a500" fill-opacity="0.8" />
-                  <rect x="170" y="28" width="130" height="124" rx="10" fill="#161616" stroke="#5eead4" stroke-opacity="0.35" />
-                  <rect x="186" y="44" width="98" height="70" rx="6" fill="#1c1c1c" />
-                  <rect x="186" y="126" width="70" height="8" rx="2" fill="#5eead4" fill-opacity="0.7" />
-                  <rect x="316" y="28" width="140" height="56" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.08" />
-                  <text x="336" y="62" fill="#f0a500" font-family="Space Mono, monospace" font-size="11">+34% AOV</text>
-                  <rect x="316" y="96" width="140" height="56" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.08" />
-                  <text x="336" y="130" fill="#5eead4" font-family="Space Mono, monospace" font-size="11">Recs live</text>
+                  <rect width="480" height="180" fill="#eef0f4" />
+                  <rect x="24" y="28" width="130" height="124" rx="10" fill="#fff" stroke="#e2e5ec" />
+                  <rect x="40" y="44" width="98" height="70" rx="6" fill="#f5f6f8" />
+                  <rect x="40" y="126" width="60" height="8" rx="2" fill="#b45309" fill-opacity="0.85" />
+                  <rect x="170" y="28" width="130" height="124" rx="10" fill="#fff" stroke="#0f766e" stroke-opacity="0.35" />
+                  <rect x="316" y="28" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5ec" />
+                  <text x="336" y="62" fill="#b45309" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600">+34% AOV</text>
+                  <rect x="316" y="96" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5ec" />
+                  <text x="336" y="130" fill="#0f766e" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="600">Recs live</text>
                 </svg>
               </div>
               <div class="p-6 flex flex-col flex-1">
-                <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-2">
-                  Retail · Commerce + AI
-                </div>
-                <h3 class="font-display text-3xl leading-none mb-3">Orbit Storefront</h3>
-                <p class="text-sm text-mutedx leading-relaxed mb-4 flex-1">
-                  Headless commerce rebuild with personalized recommendations and multilingual
-                  checkout for a D2C brand expanding across India and the GCC.
+                <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-2">Retail · Commerce + AI</div>
+                <h3 class="font-display text-2xl font-semibold mb-3">Orbit Storefront</h3>
+                <p class="text-sm text-muted leading-relaxed mb-4 flex-1">
+                  Headless commerce rebuild with personalized recommendations and
+                  multilingual checkout for a D2C brand expanding across India and the GCC.
                 </p>
                 <div class="flex flex-wrap gap-2 mb-4">
                   <span class="stack-chip">Next.js</span>
@@ -1100,42 +810,33 @@
                   <span class="stack-chip">Vector DB</span>
                   <span class="stack-chip">Stripe</span>
                 </div>
-                <div class="flex items-center justify-between border-t border-white/10 pt-4">
-                  <span class="font-mono text-[0.6rem] tracking-widest uppercase text-cyanx">+34% AOV</span>
-                  <a href="#engage" class="font-mono text-[0.6rem] tracking-widest uppercase text-gold hover:underline">Discuss similar →</a>
+                <div class="flex items-center justify-between border-t border-line pt-4">
+                  <span class="text-xs font-semibold uppercase tracking-wide text-teal">+34% AOV</span>
+                  <a href="#contact" class="text-xs font-semibold uppercase tracking-wide text-gold hover:underline">Discuss similar →</a>
                 </div>
               </div>
             </article>
 
-            <!-- 04 -->
-            <article class="project-card glass rounded-xl reveal" data-cats="ai saas">
+            <article class="project-card reveal" data-cats="ai saas">
               <div class="project-preview">
-                <span class="project-status">Shipped · 2026</span>
+                <span class="project-status">Delivered · 2026</span>
                 <svg viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <rect width="480" height="180" fill="#0c0c0c" />
-                  <rect x="24" y="24" width="432" height="28" rx="6" fill="#161616" stroke="#ffffff" stroke-opacity="0.1" />
-                  <circle cx="42" cy="38" r="5" fill="#f0a500" />
-                  <rect x="58" y="34" width="160" height="8" rx="2" fill="#ffffff" fill-opacity="0.2" />
-                  <rect x="24" y="64" width="200" height="92" rx="8" fill="#161616" stroke="#5eead4" stroke-opacity="0.3" />
-                  <text x="40" y="90" fill="#5eead4" font-family="Space Mono, monospace" font-size="9">QUERY → RAG</text>
-                  <rect x="40" y="104" width="160" height="6" rx="2" fill="#ffffff" fill-opacity="0.12" />
-                  <rect x="40" y="118" width="120" height="6" rx="2" fill="#ffffff" fill-opacity="0.08" />
-                  <rect x="40" y="132" width="140" height="6" rx="2" fill="#f0a500" fill-opacity="0.4" />
-                  <rect x="244" y="64" width="212" height="92" rx="8" fill="#161616" stroke="#ffffff" stroke-opacity="0.08" />
-                  <rect x="260" y="80" width="180" height="10" rx="2" fill="#ffffff" fill-opacity="0.15" />
-                  <rect x="260" y="100" width="160" height="6" rx="2" fill="#ffffff" fill-opacity="0.1" />
-                  <rect x="260" y="116" width="170" height="6" rx="2" fill="#ffffff" fill-opacity="0.08" />
-                  <rect x="260" y="132" width="90" height="12" rx="3" fill="#f0a500" fill-opacity="0.75" />
+                  <rect width="480" height="180" fill="#e8ebf0" />
+                  <rect x="24" y="24" width="432" height="28" rx="6" fill="#fff" stroke="#e2e5ec" />
+                  <circle cx="42" cy="38" r="5" fill="#b45309" />
+                  <rect x="24" y="64" width="200" height="92" rx="8" fill="#fff" stroke="#0f766e" stroke-opacity="0.3" />
+                  <text x="40" y="90" fill="#0f766e" font-family="Instrument Sans, sans-serif" font-size="10" font-weight="600">QUERY → RAG</text>
+                  <rect x="244" y="64" width="212" height="92" rx="8" fill="#fff" stroke="#e2e5ec" />
+                  <rect x="260" y="80" width="180" height="10" rx="2" fill="#14161c" fill-opacity="0.12" />
+                  <rect x="260" y="132" width="90" height="12" rx="3" fill="#b45309" fill-opacity="0.8" />
                 </svg>
               </div>
               <div class="p-6 flex flex-col flex-1">
-                <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-2">
-                  Enterprise · Knowledge OS
-                </div>
-                <h3 class="font-display text-3xl leading-none mb-3">Nexora Atlas</h3>
-                <p class="text-sm text-mutedx leading-relaxed mb-4 flex-1">
-                  Private knowledge OS over 40k internal docs — grounded Q&A, citation trails, and
-                  role-based access for a manufacturing group’s ops &amp; compliance teams.
+                <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-2">Enterprise · Knowledge</div>
+                <h3 class="font-display text-2xl font-semibold mb-3">Nexora Atlas</h3>
+                <p class="text-sm text-muted leading-relaxed mb-4 flex-1">
+                  Private knowledge system over 40,000 internal docs — grounded Q&amp;A,
+                  citation trails, and role-based access for manufacturing ops &amp; compliance.
                 </p>
                 <div class="flex flex-wrap gap-2 mb-4">
                   <span class="stack-chip">LangChain</span>
@@ -1143,40 +844,37 @@
                   <span class="stack-chip">TypeScript</span>
                   <span class="stack-chip">Azure</span>
                 </div>
-                <div class="flex items-center justify-between border-t border-white/10 pt-4">
-                  <span class="font-mono text-[0.6rem] tracking-widest uppercase text-cyanx">40k docs indexed</span>
-                  <a href="#engage" class="font-mono text-[0.6rem] tracking-widest uppercase text-gold hover:underline">Discuss similar →</a>
+                <div class="flex items-center justify-between border-t border-line pt-4">
+                  <span class="text-xs font-semibold uppercase tracking-wide text-teal">40k docs indexed</span>
+                  <a href="#contact" class="text-xs font-semibold uppercase tracking-wide text-gold hover:underline">Discuss similar →</a>
                 </div>
               </div>
             </article>
 
-            <!-- 05 -->
-            <article class="project-card glass rounded-xl reveal" data-cats="platform saas">
+            <article class="project-card reveal" data-cats="platform saas">
               <div class="project-preview">
-                <span class="project-status">Shipped · 2025–26</span>
+                <span class="project-status">Delivered · 2025–26</span>
                 <svg viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <rect width="480" height="180" fill="#0d0d0d" />
-                  <circle cx="240" cy="90" r="48" fill="none" stroke="#f0a500" stroke-opacity="0.4" />
-                  <circle cx="240" cy="90" r="28" fill="#161616" stroke="#5eead4" />
-                  <text x="240" y="94" text-anchor="middle" fill="#5eead4" font-family="Space Mono, monospace" font-size="9">HUB</text>
-                  <circle cx="120" cy="50" r="14" fill="#0b0b0b" stroke="#f0a500" />
-                  <circle cx="360" cy="50" r="14" fill="#0b0b0b" stroke="#5eead4" />
-                  <circle cx="120" cy="140" r="14" fill="#0b0b0b" stroke="#5eead4" />
-                  <circle cx="360" cy="140" r="14" fill="#0b0b0b" stroke="#f0a500" />
-                  <line x1="134" y1="55" x2="212" y2="78" stroke="#ffffff" stroke-opacity="0.25" />
-                  <line x1="346" y1="55" x2="268" y2="78" stroke="#ffffff" stroke-opacity="0.25" />
-                  <line x1="134" y1="135" x2="212" y2="102" stroke="#ffffff" stroke-opacity="0.25" />
-                  <line x1="346" y1="135" x2="268" y2="102" stroke="#ffffff" stroke-opacity="0.25" />
+                  <rect width="480" height="180" fill="#eef0f4" />
+                  <circle cx="240" cy="90" r="48" fill="none" stroke="#b45309" stroke-opacity="0.4" />
+                  <circle cx="240" cy="90" r="28" fill="#fff" stroke="#0f766e" />
+                  <text x="240" y="94" text-anchor="middle" fill="#0f766e" font-family="Instrument Sans, sans-serif" font-size="9" font-weight="600">HUB</text>
+                  <circle cx="120" cy="50" r="14" fill="#fff" stroke="#b45309" />
+                  <circle cx="360" cy="50" r="14" fill="#fff" stroke="#0f766e" />
+                  <circle cx="120" cy="140" r="14" fill="#fff" stroke="#0f766e" />
+                  <circle cx="360" cy="140" r="14" fill="#fff" stroke="#b45309" />
+                  <line x1="134" y1="55" x2="212" y2="78" stroke="#5c6478" stroke-opacity="0.4" />
+                  <line x1="346" y1="55" x2="268" y2="78" stroke="#5c6478" stroke-opacity="0.4" />
+                  <line x1="134" y1="135" x2="212" y2="102" stroke="#5c6478" stroke-opacity="0.4" />
+                  <line x1="346" y1="135" x2="268" y2="102" stroke="#5c6478" stroke-opacity="0.4" />
                 </svg>
               </div>
               <div class="p-6 flex flex-col flex-1">
-                <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-2">
-                  Logistics · Platform
-                </div>
-                <h3 class="font-display text-3xl leading-none mb-3">FleetPulse Control</h3>
-                <p class="text-sm text-mutedx leading-relaxed mb-4 flex-1">
-                  Live fleet ops console — GPS telemetry, SLA alerts, and automated dispatch rules
-                  for a South Indian 3PL running 800+ vehicles.
+                <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-2">Logistics · Platform</div>
+                <h3 class="font-display text-2xl font-semibold mb-3">FleetPulse Control</h3>
+                <p class="text-sm text-muted leading-relaxed mb-4 flex-1">
+                  Live fleet operations console — GPS telemetry, SLA alerts, and automated
+                  dispatch for a South Indian 3PL running 800+ vehicles.
                 </p>
                 <div class="flex flex-wrap gap-2 mb-4">
                   <span class="stack-chip">Go</span>
@@ -1184,36 +882,31 @@
                   <span class="stack-chip">TimescaleDB</span>
                   <span class="stack-chip">Mapbox</span>
                 </div>
-                <div class="flex items-center justify-between border-t border-white/10 pt-4">
-                  <span class="font-mono text-[0.6rem] tracking-widest uppercase text-cyanx">800+ vehicles</span>
-                  <a href="#engage" class="font-mono text-[0.6rem] tracking-widest uppercase text-gold hover:underline">Discuss similar →</a>
+                <div class="flex items-center justify-between border-t border-line pt-4">
+                  <span class="text-xs font-semibold uppercase tracking-wide text-teal">800+ vehicles</span>
+                  <a href="#contact" class="text-xs font-semibold uppercase tracking-wide text-gold hover:underline">Discuss similar →</a>
                 </div>
               </div>
             </article>
 
-            <!-- 06 -->
-            <article class="project-card glass rounded-xl reveal" data-cats="ai saas">
+            <article class="project-card reveal" data-cats="ai saas">
               <div class="project-preview">
-                <span class="project-status">Shipped · 2026</span>
+                <span class="project-status">Delivered · 2026</span>
                 <svg viewBox="0 0 480 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                  <rect width="480" height="180" fill="#0c0c0c" />
-                  <rect x="40" y="30" width="260" height="36" rx="18" fill="#161616" stroke="#ffffff" stroke-opacity="0.1" />
-                  <text x="58" y="52" fill="#8c8c88" font-family="Space Mono, monospace" font-size="10">Customer: Where is my order?</text>
-                  <rect x="180" y="80" width="260" height="50" rx="18" fill="#161616" stroke="#f0a500" stroke-opacity="0.4" />
-                  <text x="198" y="102" fill="#f0a500" font-family="Space Mono, monospace" font-size="10">Agent: Shipped via DXB — ETA</text>
-                  <text x="198" y="116" fill="#5eead4" font-family="Space Mono, monospace" font-size="10">tomorrow 14:00 IST ✓</text>
-                  <rect x="40" y="144" width="80" height="16" rx="4" fill="#f0a500" fill-opacity="0.85" />
-                  <text x="52" y="155" fill="#111" font-family="Space Mono, monospace" font-size="8">RESOLVED</text>
+                  <rect width="480" height="180" fill="#e8ebf0" />
+                  <rect x="40" y="30" width="260" height="36" rx="18" fill="#fff" stroke="#e2e5ec" />
+                  <text x="58" y="52" fill="#5c6478" font-family="Instrument Sans, sans-serif" font-size="11">Customer: Where is my order?</text>
+                  <rect x="180" y="80" width="260" height="50" rx="18" fill="#fff" stroke="#b45309" stroke-opacity="0.4" />
+                  <text x="198" y="102" fill="#b45309" font-family="Instrument Sans, sans-serif" font-size="11">Agent: Shipped via DXB — ETA</text>
+                  <text x="198" y="116" fill="#0f766e" font-family="Instrument Sans, sans-serif" font-size="11">tomorrow 14:00 IST ✓</text>
                 </svg>
               </div>
               <div class="p-6 flex flex-col flex-1">
-                <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-2">
-                  Support · AI Copilot
-                </div>
-                <h3 class="font-display text-3xl leading-none mb-3">Vana Desk</h3>
-                <p class="text-sm text-mutedx leading-relaxed mb-4 flex-1">
-                  Omnichannel support copilot that drafts replies, pulls order state, and auto-tags
-                  tickets — now handling 62% of Tier-1 volume without human takeover.
+                <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-2">Support · AI copilot</div>
+                <h3 class="font-display text-2xl font-semibold mb-3">Vana Desk</h3>
+                <p class="text-sm text-muted leading-relaxed mb-4 flex-1">
+                  Omnichannel support copilot that drafts replies, pulls order state, and
+                  auto-tags tickets — handling 62% of Tier-1 volume without human takeover.
                 </p>
                 <div class="flex flex-wrap gap-2 mb-4">
                   <span class="stack-chip">Python</span>
@@ -1221,493 +914,261 @@
                   <span class="stack-chip">Zendesk</span>
                   <span class="stack-chip">Webhooks</span>
                 </div>
-                <div class="flex items-center justify-between border-t border-white/10 pt-4">
-                  <span class="font-mono text-[0.6rem] tracking-widest uppercase text-cyanx">62% auto-resolve</span>
-                  <a href="#engage" class="font-mono text-[0.6rem] tracking-widest uppercase text-gold hover:underline">Discuss similar →</a>
+                <div class="flex items-center justify-between border-t border-line pt-4">
+                  <span class="text-xs font-semibold uppercase tracking-wide text-teal">62% auto-resolve</span>
+                  <a href="#contact" class="text-xs font-semibold uppercase tracking-wide text-gold hover:underline">Discuss similar →</a>
                 </div>
               </div>
             </article>
           </div>
 
-          <div class="mt-12 glass rounded-xl p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 reveal">
+          <div class="mt-12 contact-card flex flex-col md:flex-row md:items-center justify-between gap-6 reveal">
             <div>
-              <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-2">Next engagement</div>
-              <h3 class="font-display text-3xl md:text-4xl leading-none mb-2">Have a build in mind?</h3>
-              <p class="text-sm text-mutedx max-w-md">
-                Tell us the domain, timeline, and constraints — we’ll map a delivery path within 48 hours.
+              <p class="text-xs font-semibold tracking-wide uppercase text-gold mb-2">Next engagement</p>
+              <h3 class="font-display text-2xl md:text-3xl font-semibold mb-2">Have a build in mind?</h3>
+              <p class="text-sm text-muted max-w-md">
+                Share your domain, timeline, and constraints — we’ll map a delivery path within two business days.
               </p>
             </div>
-            <a href="#engage" class="btn-gold shrink-0">Start a Project →</a>
+            <a href="#contact" class="btn-primary shrink-0">Start a project →</a>
           </div>
         </div>
       </section>
 
-      <!-- ═══ SECTION 2: LIVE METRICS ═══ -->
-      <section id="metrics" class="relative py-24 px-6 md:px-10 border-t border-white/10">
+      <!-- Results -->
+      <section id="results" class="relative py-24 px-6 md:px-10 border-t border-line">
         <div class="max-w-6xl mx-auto">
-          <div class="copy-proto reveal mb-4">Telemetry — Live</div>
-          <h2 class="font-display text-5xl md:text-6xl leading-none mb-3 reveal glitch" data-text="Performance Grid">
-            Performance <span class="text-gold">Grid</span>
-          </h2>
-          <p class="text-mutedx max-w-lg mb-12 reveal">
-            Real-time signals from the Dread Matrix edge — latency, reliability, and routed intelligence at scale.
+          <p class="section-label reveal">Results</p>
+          <h2 class="section-title reveal">How we measure <span>success</span></h2>
+          <p class="text-muted max-w-lg mb-12 reveal">
+            We track the outcomes that matter to your business — reliability, delivery speed, and production quality.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="glass rounded-xl p-6 reveal metric-card">
-              <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-3">Latency p99</div>
-              <div class="font-display text-5xl text-white">
-                &lt;<span class="counter" data-target="12" data-suffix="">0</span><span class="text-gold text-3xl">ms</span>
+            <div class="metric-card reveal">
+              <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-3">Client retention</div>
+              <div class="font-display text-4xl font-semibold">
+                <span class="counter" data-target="100" data-suffix="%">0</span>
               </div>
-              <div class="mt-3 h-1 bg-white/10 rounded overflow-hidden">
-                <div class="h-full bg-gold w-0 metric-bar" data-width="88%"></div>
-              </div>
+              <p class="text-sm text-muted mt-3">Every client has returned for follow-on work.</p>
             </div>
-            <div class="glass rounded-xl p-6 reveal metric-card">
-              <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-3">Uptime</div>
-              <div class="font-display text-5xl">
-                <span class="counter" data-target="99.99" data-decimals="2">0</span><span class="text-gold text-3xl">%</span>
+            <div class="metric-card reveal">
+              <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-3">Products shipped</div>
+              <div class="font-display text-4xl font-semibold">
+                <span class="counter" data-target="5" data-suffix="+">0</span>
               </div>
-              <div class="mt-3 h-1 bg-white/10 rounded overflow-hidden">
-                <div class="h-full bg-cyanx w-0 metric-bar" data-width="99%"></div>
-              </div>
+              <p class="text-sm text-muted mt-3">From MVP launches to platform rebuilds.</p>
             </div>
-            <div class="glass rounded-xl p-6 reveal metric-card">
-              <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-3">Tokens Routed</div>
-              <div class="font-display text-5xl">
-                <span class="counter" data-target="10" data-suffix="B+">0</span>
+            <div class="metric-card reveal">
+              <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-3">Sprint cadence</div>
+              <div class="font-display text-4xl font-semibold">
+                <span class="counter" data-target="2" data-suffix="-wk">0</span>
               </div>
-              <div class="mt-3 h-1 bg-white/10 rounded overflow-hidden">
-                <div class="h-full bg-gold w-0 metric-bar" data-width="76%"></div>
-              </div>
+              <p class="text-sm text-muted mt-3">Fixed two-week delivery cycles with demos.</p>
             </div>
-            <div class="glass rounded-xl p-6 reveal metric-card">
-              <div class="font-mono text-[0.55rem] tracking-[0.16em] uppercase text-gold mb-3">Active Agents</div>
-              <div class="font-display text-5xl">
-                <span class="counter" data-target="2480" data-suffix="">0</span>
+            <div class="metric-card reveal">
+              <div class="text-xs font-semibold tracking-wide uppercase text-gold mb-3">Critical prod bugs</div>
+              <div class="font-display text-4xl font-semibold">
+                <span class="counter" data-target="0">0</span>
               </div>
-              <div class="mt-3 h-1 bg-white/10 rounded overflow-hidden">
-                <div class="h-full bg-cyanx w-0 metric-bar" data-width="64%"></div>
-              </div>
+              <p class="text-sm text-muted mt-3">P0 downtime bugs post-launch across shipped work.</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ═══ SECTION 3: CODE PLAYGROUND ═══ -->
-      <section id="playground" class="relative py-24 px-6 md:px-10 border-t border-white/10 bg-black/40">
-        <div class="max-w-6xl mx-auto">
-          <div class="copy-proto reveal mb-4">Architecture Terminal</div>
-          <h2 class="font-display text-5xl md:text-6xl leading-none mb-10 reveal">
-            Drop-in <span class="text-gold">SDK</span>
-          </h2>
-          <div class="glass rounded-xl overflow-hidden reveal" id="termBox">
-            <div class="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-white/10 bg-black/50">
-              <div class="flex gap-1.5 mr-3">
-                <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-gold/80"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-cyanx/80"></span>
-              </div>
-              <button type="button" class="term-tab active font-mono text-[0.58rem] tracking-widest uppercase px-3 py-1.5 border border-transparent rounded" data-lang="python">Python</button>
-              <button type="button" class="term-tab font-mono text-[0.58rem] tracking-widest uppercase px-3 py-1.5 border border-white/15 rounded text-mutedx" data-lang="node">Node.js</button>
-              <button type="button" class="term-tab font-mono text-[0.58rem] tracking-widest uppercase px-3 py-1.5 border border-white/15 rounded text-mutedx" data-lang="rust">Rust</button>
-              <button type="button" class="term-tab font-mono text-[0.58rem] tracking-widest uppercase px-3 py-1.5 border border-white/15 rounded text-mutedx" data-lang="curl">cURL</button>
-              <button type="button" id="copyCodeBtn" class="ml-auto font-mono text-[0.55rem] tracking-widest uppercase px-3 py-1.5 border border-gold/50 text-gold rounded hover:bg-gold hover:text-black transition">
-                Copy Code
-              </button>
-            </div>
-            <pre class="code-block p-5 md:p-6 text-sm overflow-x-auto min-h-[220px]" id="codeView"></pre>
-          </div>
-        </div>
-      </section>
-
-      <!-- ═══ SECTION 4: ECOSYSTEM ORBIT ═══ -->
-      <section id="ecosystem" class="relative py-24 px-6 md:px-10 border-t border-white/10 overflow-hidden">
-        <div class="max-w-6xl mx-auto text-center">
-          <div class="copy-proto justify-center reveal mb-4">Ecosystem — Connected</div>
-          <h2 class="font-display text-5xl md:text-6xl leading-none mb-4 reveal">
-            Integrations <span class="text-gold">Orbit</span>
-          </h2>
-          <p class="text-mutedx max-w-md mx-auto mb-12 reveal">
-            LLMs, vector stores, and cloud fabric — pulsing on one control plane.
-          </p>
-
-          <div class="relative mx-auto w-[min(100%,420px)] aspect-square reveal" id="orbitWrap">
-            <div class="absolute inset-[18%] rounded-full border border-gold/20"></div>
-            <div class="absolute inset-[32%] rounded-full border border-cyanx/20"></div>
-            <div class="absolute inset-0 flex items-center justify-center">
-              <div class="w-20 h-20 rounded-full border border-gold bg-surface flex items-center justify-center font-mono text-[0.55rem] tracking-widest text-gold shadow-[0_0_40px_rgba(240,165,0,0.25)]">
-                DM.AI
-              </div>
-            </div>
-            <div class="orbit-ring absolute inset-[8%]">
-              <div class="orbit-slot top-0 left-1/2"><div class="orbit-item glass px-3 py-2 rounded-full font-mono text-[0.55rem] tracking-wider text-gold shadow-[0_0_20px_rgba(240,165,0,0.2)]">OpenAI</div></div>
-              <div class="orbit-slot bottom-0 left-1/2"><div class="orbit-item glass px-3 py-2 rounded-full font-mono text-[0.55rem] tracking-wider text-cyanx">Pinecone</div></div>
-              <div class="orbit-slot top-1/2 left-0"><div class="orbit-item glass px-3 py-2 rounded-full font-mono text-[0.55rem] tracking-wider text-gold">AWS</div></div>
-              <div class="orbit-slot top-1/2 right-0"><div class="orbit-item glass px-3 py-2 rounded-full font-mono text-[0.55rem] tracking-wider text-cyanx">Anthropic</div></div>
-            </div>
-            <div class="orbit-ring reverse absolute inset-[22%]">
-              <div class="orbit-slot top-0 left-1/2"><div class="orbit-item glass px-2.5 py-1.5 rounded-full font-mono text-[0.5rem] tracking-wider text-mutedx">Redis</div></div>
-              <div class="orbit-slot bottom-0 left-1/2"><div class="orbit-item glass px-2.5 py-1.5 rounded-full font-mono text-[0.5rem] tracking-wider text-mutedx">Postgres</div></div>
-              <div class="orbit-slot top-1/2 left-0"><div class="orbit-item glass px-2.5 py-1.5 rounded-full font-mono text-[0.5rem] tracking-wider text-mutedx">LangChain</div></div>
-              <div class="orbit-slot top-1/2 right-0"><div class="orbit-item glass px-2.5 py-1.5 rounded-full font-mono text-[0.5rem] tracking-wider text-mutedx">K8s</div></div>
-            </div>
-          </div>
-
-          <div class="mt-14 overflow-hidden border-y border-white/10 py-4">
-            <div class="marquee-track font-mono text-[0.65rem] tracking-[0.2em] uppercase text-mutedx">
-              <span class="text-gold">OpenAI</span><span>·</span><span>Anthropic</span><span>·</span><span class="text-cyanx">Pinecone</span><span>·</span><span>Weaviate</span><span>·</span><span class="text-gold">AWS</span><span>·</span><span>GCP</span><span>·</span><span class="text-cyanx">Azure</span><span>·</span><span>LangChain</span><span>·</span><span>Redis</span><span>·</span><span class="text-gold">Postgres</span><span>·</span>
-              <span class="text-gold">OpenAI</span><span>·</span><span>Anthropic</span><span>·</span><span class="text-cyanx">Pinecone</span><span>·</span><span>Weaviate</span><span>·</span><span class="text-gold">AWS</span><span>·</span><span>GCP</span><span>·</span><span class="text-cyanx">Azure</span><span>·</span><span>LangChain</span><span>·</span><span>Redis</span><span>·</span><span class="text-gold">Postgres</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ═══ SECTION 5: CALCULATOR ═══ -->
-      <section id="calculator" class="relative py-24 px-6 md:px-10 border-t border-white/10 bg-black/30">
-        <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 items-center">
+      <!-- Process -->
+      <section id="process" class="relative py-24 px-6 md:px-10 border-t border-line section-alt">
+        <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12 items-start">
           <div>
-            <div class="copy-proto reveal mb-4">Capacity Planner</div>
-            <h2 class="font-display text-5xl md:text-6xl leading-none mb-4 reveal">
-              Deployment<br /><span class="text-gold">Calculator</span>
-            </h2>
-            <p class="text-mutedx mb-8 reveal max-w-md">
-              Estimate token throughput and monthly infrastructure band. Glowing sliders — live math.
+            <p class="section-label reveal">How we work</p>
+            <h2 class="section-title reveal">A clear path from brief to <span>launch</span></h2>
+            <p class="text-muted reveal mb-6">
+              No black boxes. You see the roadmap, the commits, and the trade-offs —
+              every sprint.
             </p>
-            <div class="space-y-8 reveal">
+            <a href="about.html" class="btn-secondary reveal">Meet the team →</a>
+          </div>
+          <div class="reveal">
+            <div class="process-step">
+              <div class="process-num">01</div>
               <div>
-                <div class="flex justify-between font-mono text-[0.6rem] tracking-widest uppercase text-mutedx mb-3">
-                  <span>Monthly Tokens (M)</span>
-                  <span class="text-gold" id="tokVal">250</span>
-                </div>
-                <input type="range" id="tokSlider" min="10" max="5000" value="250" step="10" />
-              </div>
-              <div>
-                <div class="flex justify-between font-mono text-[0.6rem] tracking-widest uppercase text-mutedx mb-3">
-                  <span>Concurrent Agents</span>
-                  <span class="text-cyanx" id="agentVal">12</span>
-                </div>
-                <input type="range" id="agentSlider" min="1" max="200" value="12" step="1" />
-              </div>
-              <div>
-                <div class="flex justify-between font-mono text-[0.6rem] tracking-widest uppercase text-mutedx mb-3">
-                  <span>Regions</span>
-                  <span class="text-gold" id="regionVal">2</span>
-                </div>
-                <input type="range" id="regionSlider" min="1" max="8" value="2" step="1" />
+                <h3 class="font-semibold text-lg mb-1">Discovery &amp; scope</h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  We clarify goals, constraints, and success metrics — then propose an architecture and timeline you can trust.
+                </p>
               </div>
             </div>
-          </div>
-          <div class="glass rounded-xl p-8 reveal" id="calcPanel">
-            <div class="font-mono text-[0.55rem] tracking-[0.18em] uppercase text-gold mb-6">Estimate // Live</div>
-            <div class="space-y-5">
-              <div class="flex justify-between items-end border-b border-white/10 pb-4">
-                <span class="text-mutedx text-sm">Peak tokens / day</span>
-                <span class="font-display text-3xl" id="outPeak">—</span>
+            <div class="process-step">
+              <div class="process-num">02</div>
+              <div>
+                <h3 class="font-semibold text-lg mb-1">Build in two-week sprints</h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  Working software every sprint, with demos, staging environments, and continuous deployment from day one.
+                </p>
               </div>
-              <div class="flex justify-between items-end border-b border-white/10 pb-4">
-                <span class="text-mutedx text-sm">Est. infra band</span>
-                <span class="font-display text-3xl text-gold" id="outCost">—</span>
+            </div>
+            <div class="process-step">
+              <div class="process-num">03</div>
+              <div>
+                <h3 class="font-semibold text-lg mb-1">Harden &amp; launch</h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  Testing, observability, documentation, and a handoff your team can own — or we stay on as your engineering partner.
+                </p>
               </div>
-              <div class="flex justify-between items-end border-b border-white/10 pb-4">
-                <span class="text-mutedx text-sm">Recommended tier</span>
-                <span class="font-mono text-cyanx tracking-widest uppercase text-sm" id="outTier">—</span>
+            </div>
+            <div class="process-step">
+              <div class="process-num">04</div>
+              <div>
+                <h3 class="font-semibold text-lg mb-1">Iterate &amp; scale</h3>
+                <p class="text-sm text-muted leading-relaxed">
+                  Feature growth, performance tuning, and AI capability expansion as your product finds product-market fit.
+                </p>
               </div>
-              <a href="#engage" class="btn-gold w-full text-center mt-2">Lock Estimate → Engage</a>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ═══ SECTION 6: TERMINAL CTA ═══ -->
-      <section id="engage" class="relative py-24 px-6 md:px-10 border-t border-white/10">
-        <div class="max-w-4xl mx-auto">
-          <div class="copy-proto reveal mb-4">Open Channel</div>
-          <h2 class="font-display text-5xl md:text-7xl leading-none mb-8 reveal glitch" data-text="Engage.">
-            Engage<span class="text-gold">.</span>
-          </h2>
-          <div class="glass rounded-xl overflow-hidden reveal term-cta" id="engageTerm">
-            <div class="flex items-center gap-2 px-4 py-3 border-b border-white/10 bg-black/60 font-mono text-[0.6rem] tracking-widest text-mutedx uppercase">
-              <span class="text-gold">root@dreadmatrix</span>
-              <span>—</span>
-              <span>zsh</span>
-              <span class="ml-auto text-cyanx" id="termStatus">ready</span>
-            </div>
-            <div class="p-5 md:p-6 font-mono text-sm space-y-3">
-              <p class="text-mutedx"># initiate contact protocol</p>
-              <p class="text-cyanx">$ dreadmatrix engage --channel sales</p>
-              <label class="flex items-center gap-2 text-white">
-                <span class="text-gold shrink-0">→</span>
-                <span class="text-mutedx shrink-0">email:</span>
-                <input
-                  id="engageInput"
-                  type="email"
-                  placeholder="you@company.com"
-                  class="flex-1 bg-transparent border-none outline-none text-white placeholder:text-white/25"
-                  autocomplete="email"
-                />
-                <span class="blink-cursor text-gold">█</span>
-              </label>
-              <div class="flex flex-wrap gap-3 pt-4">
-                <button type="button" id="engageBtn" class="btn-gold">Execute Engage</button>
-                <a href="mailto:info@dreadmatrix.com" class="btn-ghost">mailto:info@dreadmatrix.com</a>
-              </div>
-              <p class="text-[0.7rem] text-mutedx pt-2" id="engageMsg">
-                Press execute to open a secure channel. Response &lt; 24h.
-              </p>
-            </div>
+      <!-- Stack -->
+      <section id="stack" class="relative py-24 px-6 md:px-10 border-t border-line">
+        <div class="max-w-6xl mx-auto text-center">
+          <p class="section-label reveal">Technology</p>
+          <h2 class="section-title reveal">Tools we use in <span>production</span></h2>
+          <p class="text-muted max-w-md mx-auto mb-10 reveal">
+            Modern AI and cloud infrastructure — chosen for reliability, not novelty.
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 reveal mb-12">
+            <span class="tech-pill">OpenAI</span>
+            <span class="tech-pill">Anthropic</span>
+            <span class="tech-pill">LangChain</span>
+            <span class="tech-pill">Pinecone</span>
+            <span class="tech-pill">AWS</span>
+            <span class="tech-pill">Azure</span>
+            <span class="tech-pill">GCP</span>
+            <span class="tech-pill">Next.js</span>
+            <span class="tech-pill">React</span>
+            <span class="tech-pill">Node.js</span>
+            <span class="tech-pill">Python</span>
+            <span class="tech-pill">PostgreSQL</span>
+            <span class="tech-pill">Redis</span>
+            <span class="tech-pill">Kubernetes</span>
           </div>
-          <div class="mt-8 flex flex-wrap gap-6 text-sm text-mutedx reveal">
-            <span>📞 +91 70125 51854</span>
-            <span>📍 Kochi, Kerala · Remote-first</span>
+          <div class="overflow-hidden border-y border-line py-4">
+            <div class="marquee-track text-sm font-medium tracking-wide uppercase text-muted">
+              <span class="text-gold">OpenAI</span><span>·</span><span>Anthropic</span><span>·</span><span class="text-teal">Pinecone</span><span>·</span><span>Weaviate</span><span>·</span><span class="text-gold">AWS</span><span>·</span><span>GCP</span><span>·</span><span class="text-teal">Azure</span><span>·</span><span>LangChain</span><span>·</span><span>Redis</span><span>·</span><span class="text-gold">Postgres</span><span>·</span>
+              <span class="text-gold">OpenAI</span><span>·</span><span>Anthropic</span><span>·</span><span class="text-teal">Pinecone</span><span>·</span><span>Weaviate</span><span>·</span><span class="text-gold">AWS</span><span>·</span><span>GCP</span><span>·</span><span class="text-teal">Azure</span><span>·</span><span>LangChain</span><span>·</span><span>Redis</span><span>·</span><span class="text-gold">Postgres</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <footer class="border-t border-white/10 px-6 md:px-10 py-12 bg-black/80">
+      <!-- Contact -->
+      <section id="contact" class="relative py-24 px-6 md:px-10 border-t border-line section-alt">
+        <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-12">
+          <div>
+            <p class="section-label reveal">Contact</p>
+            <h2 class="section-title reveal">Let’s build something that <span>lasts</span></h2>
+            <p class="text-muted mb-8 reveal max-w-md">
+              Tell us about your project. We typically respond within one business day.
+            </p>
+            <div class="space-y-5 text-sm reveal">
+              <div>
+                <div class="font-semibold mb-1">Email</div>
+                <a class="text-gold hover:underline" href="mailto:info@dreadmatrix.com">info@dreadmatrix.com</a>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">Phone</div>
+                <a class="text-gold hover:underline" href="tel:+917012551854">+91 70125 51854</a>
+              </div>
+              <div>
+                <div class="font-semibold mb-1">Office</div>
+                <p class="text-muted">Kakkanad, Kochi, Kerala 682030<br />India · Remote-friendly across time zones</p>
+              </div>
+            </div>
+          </div>
+          <div class="contact-card reveal">
+            <h3 class="font-display text-xl font-semibold mb-5">Send a message</h3>
+            <form id="contactForm" class="space-y-4">
+              <div>
+                <label class="form-label" for="name">Name</label>
+                <input class="form-input" id="name" name="name" type="text" required placeholder="Your name" />
+              </div>
+              <div>
+                <label class="form-label" for="email">Work email</label>
+                <input class="form-input" id="email" name="email" type="email" required placeholder="you@company.com" />
+              </div>
+              <div>
+                <label class="form-label" for="company">Company</label>
+                <input class="form-input" id="company" name="company" type="text" placeholder="Company name" />
+              </div>
+              <div>
+                <label class="form-label" for="message">Project details</label>
+                <textarea class="form-input" id="message" name="message" rows="4" required placeholder="What are you building? Timeline and goals help."></textarea>
+              </div>
+              <button type="submit" class="btn-primary w-full text-center">Send message</button>
+              <p class="text-xs text-muted" id="contactMsg">We’ll reply from info@dreadmatrix.com.</p>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <footer class="site-footer px-6 md:px-10 py-12">
         <div class="max-w-6xl mx-auto grid md:grid-cols-4 gap-8 mb-10">
           <div>
             <div class="nav-logo mb-3">Dread Matrix</div>
-            <p class="text-sm text-mutedx leading-relaxed max-w-xs">
-              AI-powered software engineering for platforms, SaaS, and intelligent automation.
+            <p class="text-sm leading-relaxed max-w-xs" style="opacity: 0.6">
+              AI-powered software engineering for platforms, SaaS, and intelligent automation — from Kochi to the world.
             </p>
           </div>
           <div>
-            <h4 class="font-mono text-[0.6rem] tracking-[0.14em] uppercase mb-4">Systems</h4>
-            <ul class="space-y-2 text-sm text-mutedx">
-              <li><a class="hover:text-gold" href="#showcase">Showcase</a></li>
-              <li><a class="hover:text-gold" href="#work">Projects</a></li>
-              <li><a class="hover:text-gold" href="#metrics">Metrics</a></li>
-              <li><a class="hover:text-gold" href="#playground">SDK</a></li>
+            <h4 class="text-xs font-semibold tracking-wide uppercase mb-4" style="opacity: 0.5">Company</h4>
+            <ul class="space-y-2 text-sm" style="opacity: 0.75">
+              <li><a href="#services">Services</a></li>
+              <li><a href="#work">Work</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="#contact">Contact</a></li>
             </ul>
           </div>
           <div>
-            <h4 class="font-mono text-[0.6rem] tracking-[0.14em] uppercase mb-4">Company</h4>
-            <ul class="space-y-2 text-sm text-mutedx">
-              <li><a class="hover:text-gold" href="about.html">About</a></li>
-              <li><a class="hover:text-gold" href="#calculator">Calculator</a></li>
-              <li><a class="hover:text-gold" href="#engage">Contact</a></li>
+            <h4 class="text-xs font-semibold tracking-wide uppercase mb-4" style="opacity: 0.5">Services</h4>
+            <ul class="space-y-2 text-sm" style="opacity: 0.75">
+              <li><a href="#services">AI engineering</a></li>
+              <li><a href="#services">RAG systems</a></li>
+              <li><a href="#services">Automation</a></li>
+              <li><a href="#services">Platforms &amp; SaaS</a></li>
             </ul>
           </div>
           <div>
-            <h4 class="font-mono text-[0.6rem] tracking-[0.14em] uppercase mb-4">Contact</h4>
-            <ul class="space-y-2 text-sm text-mutedx">
-              <li><a class="hover:text-gold" href="mailto:info@dreadmatrix.com">info@dreadmatrix.com</a></li>
-              <li><a class="hover:text-gold" href="tel:+917012551854">+91 70125 51854</a></li>
+            <h4 class="text-xs font-semibold tracking-wide uppercase mb-4" style="opacity: 0.5">Contact</h4>
+            <ul class="space-y-2 text-sm" style="opacity: 0.75">
+              <li><a href="mailto:info@dreadmatrix.com">info@dreadmatrix.com</a></li>
+              <li><a href="tel:+917012551854">+91 70125 51854</a></li>
+              <li>Kochi, Kerala</li>
             </ul>
           </div>
         </div>
-        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2 border-t border-white/10 pt-6 font-mono text-[0.55rem] tracking-widest uppercase text-mutedx">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between gap-2 border-t pt-6 text-xs tracking-wide uppercase" style="border-color: rgba(255,255,255,0.1); opacity: 0.45">
           <span>© 2026 Dread Matrix Software Inc.</span>
-          <span>Engineered with precision.</span>
+          <span>Engineered in Kochi</span>
         </div>
       </footer>
     </div>
 
-    <style>
-      @keyframes marquee {
-        from {
-          transform: translateX(0);
-        }
-        to {
-          transform: translateX(-50%);
-        }
-      }
-    </style>
-
+    <script src="./theme.js"></script>
     <script>
       (function () {
         gsap.registerPlugin(ScrollTrigger);
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const coarse = window.matchMedia("(pointer: coarse)").matches;
 
-        /* ── Matrix canvas ── */
-        (function initMatrix() {
-          const canvas = document.getElementById("matrix-canvas");
-          const ctx = canvas.getContext("2d");
-          let W, H, cols, drops, mouse = { x: 0.5, y: 0.5 };
-          const chars = "01アイウエオDM<>/[]{}AI#$%";
-
-          function resize() {
-            W = canvas.width = window.innerWidth;
-            H = canvas.height = window.innerHeight;
-            cols = Math.floor(W / 18);
-            drops = Array.from({ length: cols }, () => Math.random() * H);
-          }
-          resize();
-          window.addEventListener("resize", resize);
-          if (!coarse) {
-            window.addEventListener("mousemove", (e) => {
-              mouse.x = e.clientX / W;
-              mouse.y = e.clientY / H;
-            }, { passive: true });
-          }
-
-          function draw() {
-            ctx.fillStyle = "rgba(11,11,11,0.08)";
-            ctx.fillRect(0, 0, W, H);
-            ctx.font = "12px Space Mono, monospace";
-            for (let i = 0; i < drops.length; i++) {
-              const x = i * 18;
-              const y = drops[i] * 18;
-              const dist = Math.hypot(i / cols - mouse.x, drops[i] / (H / 18) - mouse.y);
-              const glow = Math.max(0, 1 - dist * 1.8);
-              ctx.fillStyle = glow > 0.35 ? `rgba(240,165,0,${0.15 + glow * 0.35})` : `rgba(94,234,212,${0.08 + Math.random() * 0.08})`;
-              ctx.fillText(chars[Math.floor(Math.random() * chars.length)], x, y);
-              if (y > H && Math.random() > 0.975) drops[i] = 0;
-              drops[i] += 0.35 + glow * 0.4;
-            }
-            if (!reduceMotion) requestAnimationFrame(draw);
-          }
-          if (!reduceMotion) draw();
-          else {
-            ctx.fillStyle = "#0b0b0b";
-            ctx.fillRect(0, 0, W, H);
-          }
-        })();
-
-        /* ── Cursor ── */
-        if (!coarse) {
-          const dot = document.getElementById("cursor-dot");
-          const ring = document.getElementById("cursor-ring");
-          let mx = 0, my = 0, rx = 0, ry = 0;
-          document.addEventListener("mousemove", (e) => {
-            mx = e.clientX;
-            my = e.clientY;
-          });
-          (function loop() {
-            dot.style.left = mx + "px";
-            dot.style.top = my + "px";
-            rx += (mx - rx) * 0.14;
-            ry += (my - ry) * 0.14;
-            ring.style.left = rx + "px";
-            ring.style.top = ry + "px";
-            requestAnimationFrame(loop);
-          })();
-        }
-
-        /* ── Glitch on headings when in view ── */
-        document.querySelectorAll(".glitch").forEach((el) => {
-          ScrollTrigger.create({
-            trigger: el,
-            start: "top 85%",
-            onEnter: () => {
-              el.classList.add("is-glitching");
-              setTimeout(() => el.classList.remove("is-glitching"), 450);
-            },
-          });
-        });
-
-        /* ── Reveal ── */
         gsap.utils.toArray(".reveal").forEach((el) => {
           gsap.to(el, {
             opacity: 1,
             y: 0,
-            duration: 0.8,
+            duration: 0.75,
             ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 88%" },
+            scrollTrigger: { trigger: el, start: "top 90%" },
           });
         });
 
-        /* ── Scrollytelling ── */
-        const SCENES = 4;
-        const BADGES = ["SYS // 01", "KNW // 02", "AUT // 03", "STK // 04"];
-        const pin = document.getElementById("scrollyPin");
-        const scrolly = document.getElementById("showcase");
-        const visuals = gsap.utils.toArray(".visual-panel");
-        const copies = gsap.utils.toArray(".copy-panel");
-        const steps = gsap.utils.toArray(".step-item");
-        const railFill = document.getElementById("railFill");
-        let current = 0;
-        let linesDrawn = false;
-
-        function drawSystemLines() {
-          if (linesDrawn || reduceMotion) return;
-          const lines = gsap.utils.toArray("#sysLines .draw-line");
-          lines.forEach((line) => {
-            const len = line.getTotalLength ? line.getTotalLength() : 120;
-            line.style.strokeDasharray = len;
-            line.style.strokeDashoffset = len;
-          });
-          gsap.to(lines, {
-            strokeDashoffset: 0,
-            duration: 1.1,
-            stagger: 0.08,
-            ease: "power2.out",
-          });
-          linesDrawn = true;
-        }
-
-        function setScene(index, animate) {
-          index = Math.max(0, Math.min(SCENES - 1, index));
-          const prev = current;
-          current = index;
-          steps.forEach((el, i) => el.classList.toggle("is-active", i === index));
-          document.getElementById("stageBadge").textContent = BADGES[index];
-          document.getElementById("seqLabel").textContent = String(index + 1).padStart(2, "0");
-          if (index === 0) drawSystemLines();
-
-          visuals.forEach((panel, i) => {
-            const active = i === index;
-            panel.classList.toggle("is-active", active);
-            gsap.to(panel, {
-              opacity: active ? 1 : 0,
-              y: active ? 0 : i < index ? -18 : 22,
-              scale: active ? 1 : 0.96,
-              visibility: active ? "visible" : "hidden",
-              duration: animate && !reduceMotion ? 0.45 : 0,
-              ease: "power2.out",
-              overwrite: "auto",
-            });
-          });
-          copies.forEach((panel, i) => {
-            const active = i === index;
-            panel.classList.toggle("is-active", active);
-            gsap.to(panel, {
-              opacity: active ? 1 : 0,
-              y: active ? 0 : 14,
-              visibility: active ? "visible" : "hidden",
-              duration: animate && !reduceMotion ? 0.4 : 0,
-              ease: "power2.out",
-              overwrite: "auto",
-            });
-          });
-        }
-        setScene(0, false);
-
-        if (!reduceMotion) {
-          const scrollLength = () => window.innerHeight * SCENES;
-          ScrollTrigger.create({
-            trigger: scrolly,
-            start: "top top",
-            end: () => "+=" + scrollLength(),
-            pin: pin,
-            scrub: 0.65,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              const p = self.progress;
-              const idx = Math.min(SCENES - 1, Math.floor(p * SCENES));
-              if (idx !== current) setScene(idx, true);
-              document.getElementById("pctLabel").textContent = Math.round(p * 100) + "%";
-              gsap.set(railFill, { height: p * 100 + "%" });
-            },
-          });
-          steps.forEach((btn) => {
-            btn.addEventListener("click", () => {
-              const i = Number(btn.dataset.step);
-              window.scrollTo({
-                top: scrolly.offsetTop + (i / SCENES) * scrollLength() + 4,
-                behavior: "smooth",
-              });
-            });
-          });
-        } else {
-          steps.forEach((btn) =>
-            btn.addEventListener("click", () => setScene(Number(btn.dataset.step), true)),
-          );
-        }
-
-        /* ── Metrics counters ── */
         document.querySelectorAll(".counter").forEach((el) => {
           const target = parseFloat(el.dataset.target);
           const decimals = parseInt(el.dataset.decimals || "0", 10);
@@ -1720,7 +1181,7 @@
             onEnter: () => {
               gsap.to(obj, {
                 val: target,
-                duration: 1.8,
+                duration: 1.6,
                 ease: "power2.out",
                 onUpdate: () => {
                   el.textContent =
@@ -1731,16 +1192,7 @@
             },
           });
         });
-        document.querySelectorAll(".metric-bar").forEach((bar) => {
-          ScrollTrigger.create({
-            trigger: bar,
-            start: "top 90%",
-            once: true,
-            onEnter: () => gsap.to(bar, { width: bar.dataset.width, duration: 1.4, ease: "power2.out" }),
-          });
-        });
 
-        /* ── Work filters ── */
         const filters = document.querySelectorAll(".work-filter");
         const cards = document.querySelectorAll(".project-card");
         filters.forEach((btn) => {
@@ -1756,97 +1208,38 @@
           });
         });
 
-        /* ── Code playground ── */
-        const codeView = document.getElementById("codeView");
-        const PLAIN = {
-          python: `from dreadmatrix import Client\n\nclient = Client(api_key="dm_live_…")\nres = client.agents.run(\n    name="support-copilot",\n    input={"ticket": payload}\n)\nprint(res.output)`,
-          node: `import { Client } from "@dreadmatrix/sdk";\n\nconst client = new Client({ apiKey: "dm_live_…" });\nconst res = await client.agents.run({\n  name: "support-copilot",\n  input: { ticket: payload },\n});\nconsole.log(res.output);`,
-          rust: `use dreadmatrix::Client;\n\nlet client = Client::new("dm_live_…")?;\nlet res = client.agents().run(\n    "support-copilot",\n    payload\n).await?;\nprintln!("{}", res.output);`,
-          curl: `curl -X POST https://api.dreadmatrix.dev/v1/agents/run \\\n  -H "Authorization: Bearer dm_live_…" \\\n  -H "Content-Type: application/json" \\\n  -d '{"name":"support-copilot","input":{"ticket":"…"}}'`,
-        };
-
-        const HTML_SNIPS = {
-          python: `<span class="tok-cm"># Dread Matrix Python SDK</span>\n<span class="tok-kw">from</span> dreadmatrix <span class="tok-kw">import</span> <span class="tok-fn">Client</span>\n\nclient = <span class="tok-fn">Client</span>(api_key=<span class="tok-str">"dm_live_…"</span>)\nres = client.agents.<span class="tok-fn">run</span>(\n    name=<span class="tok-str">"support-copilot"</span>,\n    input={<span class="tok-str">"ticket"</span>: payload}\n)\n<span class="tok-fn">print</span>(res.output)`,
-          node: `<span class="tok-cm">// Dread Matrix Node SDK</span>\n<span class="tok-kw">import</span> { <span class="tok-fn">Client</span> } <span class="tok-kw">from</span> <span class="tok-str">"@dreadmatrix/sdk"</span>;\n\n<span class="tok-kw">const</span> client = <span class="tok-kw">new</span> <span class="tok-fn">Client</span>({ apiKey: <span class="tok-str">"dm_live_…"</span> });\n<span class="tok-kw">const</span> res = <span class="tok-kw">await</span> client.agents.<span class="tok-fn">run</span>({\n  name: <span class="tok-str">"support-copilot"</span>,\n  input: { ticket: payload },\n});\nconsole.<span class="tok-fn">log</span>(res.output);`,
-          rust: `<span class="tok-cm">// Dread Matrix Rust client</span>\n<span class="tok-kw">use</span> dreadmatrix::Client;\n\n<span class="tok-kw">let</span> client = Client::<span class="tok-fn">new</span>(<span class="tok-str">"dm_live_…"</span>)?;\n<span class="tok-kw">let</span> res = client.agents().<span class="tok-fn">run</span>(\n    <span class="tok-str">"support-copilot"</span>,\n    payload\n).await?;\nprintln!(<span class="tok-str">"{}"</span>, res.output);`,
-          curl: `<span class="tok-cm"># Raw HTTP</span>\ncurl -X POST https://api.dreadmatrix.dev/v1/agents/run \\\n  -H <span class="tok-str">"Authorization: Bearer dm_live_…"</span> \\\n  -H <span class="tok-str">"Content-Type: application/json"</span> \\\n  -d <span class="tok-str">'{"name":"support-copilot","input":{"ticket":"…"}}'</span>`,
-        };
-
-        let activeLang = "python";
-        function showLang(lang) {
-          activeLang = lang;
-          codeView.innerHTML = HTML_SNIPS[lang];
-          document.querySelectorAll(".term-tab").forEach((t) => {
-            t.classList.toggle("active", t.dataset.lang === lang);
-            t.classList.toggle("text-mutedx", t.dataset.lang !== lang);
-          });
-        }
-        showLang("python");
-        document.querySelectorAll(".term-tab").forEach((t) => {
-          t.addEventListener("click", () => showLang(t.dataset.lang));
-        });
-        document.getElementById("copyCodeBtn").addEventListener("click", async () => {
-          try {
-            await navigator.clipboard.writeText(PLAIN[activeLang]);
-            const box = document.getElementById("termBox");
-            box.classList.add("copy-flash");
-            const btn = document.getElementById("copyCodeBtn");
-            btn.textContent = "Copied ✓";
-            setTimeout(() => {
-              btn.textContent = "Copy Code";
-              box.classList.remove("copy-flash");
-            }, 1200);
-          } catch (_) {}
-        });
-
-        /* ── Calculator ── */
-        const tokSlider = document.getElementById("tokSlider");
-        const agentSlider = document.getElementById("agentSlider");
-        const regionSlider = document.getElementById("regionSlider");
-        function recalc() {
-          const tokensM = +tokSlider.value;
-          const agents = +agentSlider.value;
-          const regions = +regionSlider.value;
-          document.getElementById("tokVal").textContent = tokensM;
-          document.getElementById("agentVal").textContent = agents;
-          document.getElementById("regionVal").textContent = regions;
-          const peak = Math.round((tokensM * 1e6) / 30);
-          const cost = Math.round(1800 + tokensM * 2.4 + agents * 85 + regions * 420);
-          let tier = "Starter";
-          if (cost > 8500) tier = "Growth";
-          if (cost > 22000) tier = "Enterprise";
-          document.getElementById("outPeak").textContent = peak.toLocaleString();
-          document.getElementById("outCost").textContent = "$" + cost.toLocaleString() + "/mo";
-          document.getElementById("outTier").textContent = tier;
-          gsap.fromTo("#calcPanel", { borderColor: "rgba(240,165,0,0.6)" }, { borderColor: "rgba(255,255,255,0.1)", duration: 0.6 });
-        }
-        [tokSlider, agentSlider, regionSlider].forEach((s) => s.addEventListener("input", recalc));
-        recalc();
-
-        /* ── Engage terminal ── */
-        document.getElementById("engageBtn").addEventListener("click", () => {
-          const email = document.getElementById("engageInput").value.trim();
-          const msg = document.getElementById("engageMsg");
-          const status = document.getElementById("termStatus");
-          if (!email || !email.includes("@")) {
-            msg.textContent = "error: invalid email — retry protocol";
-            msg.classList.add("text-red-400");
-            status.textContent = "error";
-            status.className = "ml-auto text-red-400";
+        document.getElementById("contactForm")?.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = document.getElementById("name").value.trim();
+          const email = document.getElementById("email").value.trim();
+          const company = document.getElementById("company").value.trim();
+          const message = document.getElementById("message").value.trim();
+          const msg = document.getElementById("contactMsg");
+          if (!email.includes("@")) {
+            msg.textContent = "Please enter a valid work email.";
+            msg.classList.add("text-red-600");
             return;
           }
-          msg.classList.remove("text-red-400");
-          msg.innerHTML = `<span class="text-cyanx">✓ channel opened for ${email}</span> — routing to sales…`;
-          status.textContent = "connected";
-          status.className = "ml-auto text-gold";
-          document.getElementById("engageTerm").classList.add("copy-flash");
-          setTimeout(() => {
-            window.location.href = "mailto:info@dreadmatrix.com?subject=Engage%20Dread%20Matrix&body=" + encodeURIComponent("From: " + email);
-          }, 700);
+          msg.classList.remove("text-red-600");
+          msg.textContent = "Opening your email client…";
+          const body = [
+            "Name: " + name,
+            "Email: " + email,
+            company ? "Company: " + company : "",
+            "",
+            message,
+          ]
+            .filter(Boolean)
+            .join("\n");
+          window.location.href =
+            "mailto:info@dreadmatrix.com?subject=" +
+            encodeURIComponent("Project inquiry — " + (company || name)) +
+            "&body=" +
+            encodeURIComponent(body);
         });
 
         document.getElementById("navMenu")?.addEventListener("click", () => {
-          document.getElementById("engage")?.scrollIntoView({ behavior: "smooth" });
+          document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
         });
 
         window.addEventListener("load", () => ScrollTrigger.refresh());
