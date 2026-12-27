@@ -1103,6 +1103,12 @@
         color: #153f39;
         background: rgba(250, 255, 253, 0.84);
       }
+      [data-theme="light"] .tag,
+      [data-theme="light"] .stack-chip {
+        color: #123b36;
+        background: rgba(0, 143, 122, 0.1);
+        border-color: rgba(0, 110, 93, 0.32);
+      }
       [data-theme="light"] .form-label {
         color: var(--ink);
       }
