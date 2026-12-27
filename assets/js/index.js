@@ -80,9 +80,5 @@
             encodeURIComponent(body);
         });
 
-        document.getElementById("navMenu")?.addEventListener("click", () => {
-          document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-        });
-
         window.addEventListener("load", () => ScrollTrigger.refresh());
       })();

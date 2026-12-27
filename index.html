@@ -21,17 +21,26 @@
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
     <link rel="stylesheet" href="./assets/css/index.css" />
+    <link rel="stylesheet" href="./assets/css/pages.css" />
   </head>
   <body>
     <div class="page-layer">
       <nav class="site-nav" aria-label="Main">
         <a href="#top" class="nav-logo" aria-label="Dread Matrix home"><img class="brand-logo" src="./assets/images/1.png" alt="Dread Matrix" /></a>
-        <div class="nav-links">
-          <a class="active" href="#top">Home</a>
-          <a href="about.html">About</a>
-          <a href="#services">Services</a>
-          <a href="#work">Work</a>
-          <a href="#contact">Contact</a>
+        <div class="nav-links" id="siteNavLinks">
+          <a href="services.html">Services</a>
+          <a href="solutions.html">Solutions</a>
+          <a href="portfolio.html">Portfolio</a>
+          <a href="technologies.html">Technologies</a>
+          <details class="nav-dropdown">
+            <summary>Company</summary>
+            <div class="nav-dropdown-menu">
+              <a href="team.html">Our Team</a>
+              <a href="careers.html">Careers</a>
+              <a href="blog.html">Blog / News</a>
+              <a href="about.html">About</a>
+            </div>
+          </details>
         </div>
         <div class="nav-actions">
           <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode">
@@ -43,8 +52,8 @@
               <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5z" />
             </svg>
           </button>
-          <a href="#contact" class="nav-cta">Let's talk <span>●</span></a>
-          <button class="nav-menu" type="button" id="navMenu" aria-label="Menu">☰</button>
+          <a href="contact.html" class="nav-cta">Let's talk <span>●</span></a>
+          <button class="nav-menu" type="button" id="navMenu" aria-label="Open menu" aria-controls="siteNavLinks" aria-expanded="false">☰</button>
         </div>
       </nav>
 
@@ -584,19 +593,24 @@
           <div>
             <h4 class="text-xs font-semibold tracking-wide uppercase mb-4" style="opacity: 0.5">Company</h4>
             <ul class="space-y-2 text-sm" style="opacity: 0.75">
-              <li><a href="#services">Services</a></li>
-              <li><a href="#work">Work</a></li>
+              <li><a href="services.html">Services</a></li>
+              <li><a href="solutions.html">Solutions</a></li>
+              <li><a href="portfolio.html">Portfolio</a></li>
+              <li><a href="technologies.html">Technologies</a></li>
+              <li><a href="team.html">Our Team</a></li>
+              <li><a href="careers.html">Careers</a></li>
+              <li><a href="blog.html">Blog / News</a></li>
               <li><a href="about.html">About</a></li>
-              <li><a href="#contact">Contact</a></li>
+              <li><a href="contact.html">Contact</a></li>
             </ul>
           </div>
           <div>
             <h4 class="text-xs font-semibold tracking-wide uppercase mb-4" style="opacity: 0.5">Services</h4>
             <ul class="space-y-2 text-sm" style="opacity: 0.75">
-              <li><a href="#services">AI engineering</a></li>
-              <li><a href="#services">RAG systems</a></li>
-              <li><a href="#services">Automation</a></li>
-              <li><a href="#services">Platforms &amp; SaaS</a></li>
+              <li><a href="services.html">AI engineering</a></li>
+              <li><a href="services.html">RAG systems</a></li>
+              <li><a href="services.html">Automation</a></li>
+              <li><a href="services.html">Platforms &amp; SaaS</a></li>
             </ul>
           </div>
           <div>
@@ -615,6 +629,7 @@
       </footer>
     </div>
     <script src="./assets/js/theme.js"></script>
+    <script src="./assets/js/site.js"></script>
     <script src="./assets/js/index.js"></script>
   </body>
 </html>
