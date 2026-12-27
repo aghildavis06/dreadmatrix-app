@@ -3,22 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>
-      (function () {
-        try {
-          var t = localStorage.getItem("dm-theme");
-          if (t !== "light" && t !== "dark") {
-            t = window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
-          }
-          document.documentElement.setAttribute("data-theme", t);
-        } catch (e) {
-          document.documentElement.setAttribute("data-theme", "light");
-        }
-      })();
-    </script>
-    <link rel="icon" type="image/png" href="./images/favicon.png" />
+    <script src="./assets/js/theme-init.js"></script>
+    <link rel="icon" type="image/png" href="./assets/images/favicon.png" />
     <title>Dread Matrix — Software &amp; AI Engineering | Kochi</title>
     <meta
       name="description"
@@ -27,557 +13,25 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            colors: {
-              paper: "var(--bg)",
-              ink: "var(--ink)",
-              gold: "var(--gold)",
-              teal: "var(--teal)",
-              muted: "var(--muted)",
-              surface: "var(--surface)",
-              line: "var(--line)",
-            },
-            fontFamily: {
-              display: ['"Fraunces"', "Georgia", "serif"],
-              body: ['"Instrument Sans"', "sans-serif"],
-            },
-          },
-        },
-      };
-    </script>
+    <script src="./assets/js/tailwind-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-    <style>
-      :root {
-        --bg: #f5f6f8;
-        --ink: #14161c;
-        --gold: #b45309;
-        --teal: #0f766e;
-        --muted: #5c6478;
-        --line: #e2e5ec;
-        --surface: #ffffff;
-        --nav-bg: rgba(245, 246, 248, 0.88);
-        --preview-bg: #eef0f4;
-        --input-bg: #fafbfc;
-        --footer-bg: #14161c;
-        --footer-text: #ffffff;
-        --section-alt: #fafafb;
-        --glow-gold: rgba(180, 83, 9, 0.08);
-        --glow-teal: rgba(15, 118, 110, 0.07);
-        --ease: cubic-bezier(0.16, 1, 0.3, 1);
-        color-scheme: light;
-      }
-      [data-theme="dark"] {
-        --bg: #0f1115;
-        --ink: #f0f1f4;
-        --gold: #e8a04a;
-        --teal: #2dd4bf;
-        --muted: #9aa3b5;
-        --line: #2a2f3a;
-        --surface: #181b22;
-        --nav-bg: rgba(15, 17, 21, 0.88);
-        --preview-bg: #1c2029;
-        --input-bg: #12151b;
-        --footer-bg: #0a0c10;
-        --footer-text: #f0f1f4;
-        --section-alt: #14171e;
-        --glow-gold: rgba(232, 160, 74, 0.12);
-        --glow-teal: rgba(45, 212, 191, 0.1);
-        color-scheme: dark;
-      }
-      html {
-        background: var(--bg);
-        scroll-behavior: smooth;
-      }
-      body {
-        font-family: "Instrument Sans", sans-serif;
-        color: var(--ink);
-        overflow-x: hidden;
-        -webkit-font-smoothing: antialiased;
-        background:
-          radial-gradient(ellipse 80% 50% at 10% -10%, var(--glow-gold), transparent 50%),
-          radial-gradient(ellipse 60% 40% at 90% 0%, var(--glow-teal), transparent 45%),
-          var(--bg);
-        transition: background-color 0.25s ease, color 0.25s ease;
-      }
-      a {
-        color: inherit;
-        text-decoration: none;
-      }
-
-      .page-layer {
-        position: relative;
-        z-index: 1;
-      }
-
-      .section-alt {
-        background: var(--section-alt);
-      }
-
-      .site-footer {
-        background: var(--footer-bg);
-        color: var(--footer-text);
-        border-top: 1px solid var(--line);
-      }
-      .site-footer .nav-logo {
-        color: var(--footer-text);
-      }
-      .site-footer a:hover {
-        color: var(--gold);
-      }
-
-      .site-nav {
-        position: fixed;
-        inset: 0 0 auto;
-        z-index: 200;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.9rem 2.5rem;
-        background: var(--nav-bg);
-        backdrop-filter: blur(14px);
-        border-bottom: 1px solid var(--line);
-      }
-      .nav-actions {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-      }
-      .theme-toggle {
-        width: 40px;
-        height: 40px;
-        border-radius: 999px;
-        border: 1.5px solid var(--line);
-        background: var(--surface);
-        color: var(--ink);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition:
-          border-color 0.2s,
-          background 0.2s,
-          color 0.2s;
-      }
-      .theme-toggle:hover {
-        border-color: var(--gold);
-        color: var(--gold);
-      }
-      .theme-toggle svg {
-        width: 18px;
-        height: 18px;
-      }
-      .theme-toggle .icon-moon {
-        display: none;
-      }
-      [data-theme="dark"] .theme-toggle .icon-sun {
-        display: none;
-      }
-      [data-theme="dark"] .theme-toggle .icon-moon {
-        display: block;
-      }
-      .nav-logo {
-        font-family: "Fraunces", Georgia, serif;
-        font-size: 1.15rem;
-        font-weight: 600;
-        letter-spacing: -0.02em;
-        display: flex;
-        align-items: center;
-        gap: 0.55rem;
-      }
-      .nav-logo::before {
-        content: "";
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--gold);
-      }
-      .nav-links {
-        display: flex;
-        gap: 1.75rem;
-        font-size: 0.9rem;
-        font-weight: 500;
-        color: var(--muted);
-      }
-      .nav-links a:hover {
-        color: var(--ink);
-      }
-      .nav-cta {
-        font-size: 0.85rem;
-        font-weight: 600;
-        padding: 0.65rem 1.2rem;
-        background: var(--ink);
-        color: var(--bg);
-        border-radius: 999px;
-      }
-      .nav-cta:hover {
-        background: var(--gold);
-        color: #fff;
-      }
-      .nav-menu {
-        display: none;
-        background: none;
-        border: 1px solid var(--line);
-        color: var(--ink);
-        padding: 0.5rem 0.75rem;
-        border-radius: 8px;
-      }
-
-      .hero {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        padding: 7.5rem 2.5rem 4.5rem;
-        position: relative;
-        overflow: hidden;
-      }
-      .hero::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background:
-          linear-gradient(135deg, transparent 40%, rgba(180, 83, 9, 0.04) 100%),
-          url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M60 0H0V60' fill='none' stroke='%23e2e5ec' stroke-width='1'/%3E%3C/svg%3E");
-        opacity: 0.7;
-        pointer-events: none;
-      }
-      .hero > * {
-        position: relative;
-      }
-      .hero-brand {
-        font-family: "Fraunces", Georgia, serif;
-        font-size: clamp(3.2rem, 9vw, 7.5rem);
-        font-weight: 600;
-        line-height: 0.92;
-        letter-spacing: -0.03em;
-        margin-bottom: 1.25rem;
-        max-width: 12ch;
-      }
-      .hero-brand span {
-        color: var(--gold);
-      }
-      .hero-meta {
-        font-size: 0.8rem;
-        font-weight: 600;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--gold);
-        margin-bottom: 1rem;
-      }
-      .hero-desc {
-        font-size: 1.15rem;
-        line-height: 1.65;
-        color: var(--muted);
-        max-width: 32rem;
-        margin-bottom: 2rem;
-      }
-      .btn-primary {
-        font-size: 0.9rem;
-        font-weight: 600;
-        padding: 0.9rem 1.5rem;
-        background: var(--ink);
-        color: var(--bg);
-        border: none;
-        border-radius: 999px;
-        display: inline-block;
-      }
-      .btn-primary:hover {
-        background: var(--gold);
-        color: #fff;
-      }
-      .btn-secondary {
-        font-size: 0.9rem;
-        font-weight: 600;
-        padding: 0.9rem 1.5rem;
-        background: transparent;
-        color: var(--ink);
-        border: 1.5px solid var(--line);
-        border-radius: 999px;
-        display: inline-block;
-      }
-      .btn-secondary:hover {
-        border-color: var(--ink);
-      }
-
-      .section-label {
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: var(--gold);
-        margin-bottom: 0.75rem;
-      }
-      .section-title {
-        font-family: "Fraunces", Georgia, serif;
-        font-size: clamp(2.2rem, 4.5vw, 3.4rem);
-        font-weight: 600;
-        line-height: 1.1;
-        letter-spacing: -0.02em;
-        margin-bottom: 1rem;
-      }
-      .section-title span {
-        color: var(--gold);
-      }
-
-      .reveal {
-        opacity: 0;
-        transform: translateY(24px);
-      }
-
-      .service-panel {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 1.75rem;
-        height: 100%;
-        transition:
-          border-color 0.25s,
-          box-shadow 0.25s,
-          transform 0.3s var(--ease);
-      }
-      .service-panel:hover {
-        border-color: rgba(180, 83, 9, 0.35);
-        box-shadow: 0 16px 40px rgba(20, 22, 28, 0.06);
-        transform: translateY(-3px);
-      }
-      .service-num {
-        font-size: 0.75rem;
-        font-weight: 600;
-        color: var(--gold);
-        letter-spacing: 0.08em;
-        margin-bottom: 1rem;
-      }
-      .service-panel h3 {
-        font-family: "Fraunces", Georgia, serif;
-        font-size: 1.55rem;
-        font-weight: 600;
-        margin-bottom: 0.65rem;
-      }
-      .service-panel p {
-        font-size: 0.95rem;
-        line-height: 1.65;
-        color: var(--muted);
-        margin-bottom: 1rem;
-      }
-      .tag {
-        display: inline-block;
-        font-size: 0.7rem;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        padding: 0.3rem 0.55rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        color: var(--muted);
-        margin: 0 0.25rem 0.25rem 0;
-      }
-
-      .work-filter {
-        font-size: 0.8rem;
-        font-weight: 600;
-        padding: 0.5rem 1rem;
-        border: 1.5px solid var(--line);
-        border-radius: 999px;
-        color: var(--muted);
-        background: transparent;
-        cursor: pointer;
-        transition:
-          color 0.2s,
-          border-color 0.2s,
-          background 0.2s;
-      }
-      .work-filter:hover {
-        color: var(--ink);
-        border-color: #c5c9d4;
-      }
-      .work-filter.is-active {
-        color: var(--bg);
-        background: var(--ink);
-        border-color: var(--ink);
-      }
-      .project-card {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        transition:
-          border-color 0.3s,
-          transform 0.35s var(--ease),
-          box-shadow 0.35s;
-      }
-      .project-card:hover {
-        border-color: rgba(180, 83, 9, 0.4);
-        transform: translateY(-4px);
-        box-shadow: 0 18px 44px rgba(20, 22, 28, 0.08);
-      }
-      .project-card.is-hidden {
-        display: none;
-      }
-      .project-preview {
-        position: relative;
-        height: 180px;
-        overflow: hidden;
-        border-bottom: 1px solid var(--line);
-        background: var(--preview-bg);
-      }
-      .project-preview svg {
-        width: 100%;
-        height: 100%;
-        display: block;
-      }
-      [data-theme="dark"] .project-preview svg {
-        opacity: 0.92;
-        filter: brightness(0.85) contrast(1.05);
-      }
-      .project-status {
-        position: absolute;
-        top: 0.75rem;
-        right: 0.75rem;
-        font-size: 0.65rem;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        padding: 0.35rem 0.6rem;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.92);
-        border: 1px solid var(--line);
-        color: var(--gold);
-      }
-      [data-theme="dark"] .project-status {
-        background: rgba(24, 27, 34, 0.92);
-      }
-      .stack-chip {
-        font-size: 0.65rem;
-        font-weight: 600;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        padding: 0.3rem 0.5rem;
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        color: var(--muted);
-      }
-
-      .metric-card {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 1.5rem;
-      }
-
-      .process-step {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 1.25rem;
-        padding: 1.5rem 0;
-        border-bottom: 1px solid var(--line);
-      }
-      .process-step:last-child {
-        border-bottom: none;
-      }
-      .process-num {
-        font-family: "Fraunces", Georgia, serif;
-        font-size: 1.75rem;
-        font-weight: 600;
-        color: var(--gold);
-        line-height: 1;
-        min-width: 2.5rem;
-      }
-
-      .tech-pill {
-        display: inline-flex;
-        align-items: center;
-        padding: 0.65rem 1.1rem;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        font-size: 0.85rem;
-        font-weight: 500;
-        color: var(--ink);
-      }
-
-      .contact-card {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: 20px;
-        padding: 2rem;
-      }
-      .form-input {
-        width: 100%;
-        padding: 0.85rem 1rem;
-        border: 1.5px solid var(--line);
-        border-radius: 10px;
-        font-size: 0.95rem;
-        font-family: inherit;
-        color: var(--ink);
-        background: var(--input-bg);
-        outline: none;
-      }
-      .form-input:focus {
-        border-color: var(--gold);
-        box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
-      }
-      .form-label {
-        display: block;
-        font-size: 0.8rem;
-        font-weight: 600;
-        margin-bottom: 0.4rem;
-        color: var(--ink);
-      }
-
-      .marquee-track {
-        display: flex;
-        gap: 2rem;
-        width: max-content;
-        animation: marquee 36s linear infinite;
-      }
-      @keyframes marquee {
-        to {
-          transform: translateX(-50%);
-        }
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .marquee-track {
-          animation: none !important;
-        }
-      }
-
-      @media (max-width: 720px) {
-        .site-nav {
-          padding: 0.85rem 1.1rem;
-        }
-        .nav-links {
-          display: none;
-        }
-        .nav-menu {
-          display: block;
-        }
-        .hero {
-          padding: 5.5rem 1.25rem 2.5rem;
-        }
-      }
-    </style>
+    <link rel="stylesheet" href="./assets/css/index.css" />
   </head>
   <body>
     <div class="page-layer">
       <nav class="site-nav" aria-label="Main">
-        <a href="#top" class="nav-logo">Dread Matrix</a>
+        <a href="#top" class="nav-logo" aria-label="Dread Matrix home"><img class="brand-logo" src="./assets/images/1.png" alt="Dread Matrix" /></a>
         <div class="nav-links">
+          <a class="active" href="#top">Home</a>
+          <a href="about.html">About</a>
           <a href="#services">Services</a>
           <a href="#work">Work</a>
-          <a href="#process">Process</a>
-          <a href="#stack">Technology</a>
-          <a href="about.html">About</a>
+          <a href="#contact">Contact</a>
         </div>
         <div class="nav-actions">
           <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" aria-label="Switch to dark mode" title="Dark mode">
@@ -589,41 +43,48 @@
               <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5z" />
             </svg>
           </button>
-          <a href="#contact" class="nav-cta">Contact us</a>
+          <a href="#contact" class="nav-cta">Let's talk <span>●</span></a>
           <button class="nav-menu" type="button" id="navMenu" aria-label="Menu">☰</button>
         </div>
       </nav>
 
       <header class="hero" id="top">
-        <p class="hero-meta reveal">Software engineering · Kochi, Kerala</p>
-        <h1 class="hero-brand reveal">
-          Dread<br /><span>Matrix</span>
-        </h1>
-        <p class="hero-desc reveal">
-          We design and ship AI-powered platforms, SaaS products, and automation
-          systems for companies that need reliable engineering — not slide decks.
-        </p>
-        <div class="flex flex-wrap gap-3 mb-10 reveal">
-          <a href="#contact" class="btn-primary">Start a project</a>
-          <a href="#work" class="btn-secondary">See our work</a>
+        <div class="hero-copy">
+          <p class="hero-meta reveal"><span></span> We are Dread Matrix</p>
+          <h1 class="hero-brand reveal">
+            We build
+            <span>digital</span>
+            experiences that inspire
+          </h1>
+          <p class="hero-desc reveal">
+            AI engineering, digital platforms and intelligent automation crafted
+            to make a measurable impact.
+          </p>
+          <div class="hero-actions reveal">
+            <a href="#work" class="btn-primary">View work <span>●</span></a>
+            <a href="#contact" class="hero-showreel"><b>▶</b> Start a project</a>
+          </div>
+          <div class="hero-stats reveal">
+            <div><strong>10+</strong><span>Engineers</span></div>
+            <div><strong>5+</strong><span>Products shipped</span></div>
+            <div><strong>100%</strong><span>Client retention</span></div>
+            <div><strong>Kochi</strong><span>Built for the world</span></div>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-8 text-sm text-muted reveal border-t border-line pt-6 max-w-2xl">
+        <aside class="hero-feature reveal">
+          <span class="hero-feature-icon" aria-hidden="true">✦</span>
           <div>
-            <div class="font-display text-2xl text-ink font-semibold">10+</div>
-            <div>Engineers</div>
+            <strong>AI ENGINEERING</strong>
+            <span>Useful intelligence. Built for production.</span>
           </div>
-          <div>
-            <div class="font-display text-2xl text-ink font-semibold">5+</div>
-            <div>Products shipped</div>
-          </div>
-          <div>
-            <div class="font-display text-2xl text-ink font-semibold">100%</div>
-            <div>Client retention</div>
-          </div>
-          <div>
-            <div class="font-display text-2xl text-ink font-semibold">Kochi</div>
-            <div>HQ · Remote-friendly</div>
-          </div>
+        </aside>
+        <div class="hero-side-copy" aria-hidden="true">
+          <span>Vision</span><span>·</span><span>Engineering</span><span>·</span><span>Impact</span>
+        </div>
+        <div class="hero-signature" aria-hidden="true">
+          <span>Creating</span>
+          <strong>Intelligent systems</strong>
+          <span>for tomorrow</span>
         </div>
       </header>
 
@@ -1115,7 +576,7 @@
       <footer class="site-footer px-6 md:px-10 py-12">
         <div class="max-w-6xl mx-auto grid md:grid-cols-4 gap-8 mb-10">
           <div>
-            <div class="nav-logo mb-3">Dread Matrix</div>
+            <div class="nav-logo mb-3"><img class="brand-logo" src="./assets/images/1.png" alt="Dread Matrix" /></div>
             <p class="text-sm leading-relaxed max-w-xs" style="opacity: 0.6">
               AI-powered software engineering for platforms, SaaS, and intelligent automation — from Kochi to the world.
             </p>
@@ -1153,97 +614,7 @@
         </div>
       </footer>
     </div>
-
-    <script src="./theme.js"></script>
-    <script>
-      (function () {
-        gsap.registerPlugin(ScrollTrigger);
-
-        gsap.utils.toArray(".reveal").forEach((el) => {
-          gsap.to(el, {
-            opacity: 1,
-            y: 0,
-            duration: 0.75,
-            ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 90%" },
-          });
-        });
-
-        document.querySelectorAll(".counter").forEach((el) => {
-          const target = parseFloat(el.dataset.target);
-          const decimals = parseInt(el.dataset.decimals || "0", 10);
-          const suffix = el.dataset.suffix || "";
-          const obj = { val: 0 };
-          ScrollTrigger.create({
-            trigger: el,
-            start: "top 85%",
-            once: true,
-            onEnter: () => {
-              gsap.to(obj, {
-                val: target,
-                duration: 1.6,
-                ease: "power2.out",
-                onUpdate: () => {
-                  el.textContent =
-                    (decimals ? obj.val.toFixed(decimals) : Math.floor(obj.val).toLocaleString()) +
-                    suffix;
-                },
-              });
-            },
-          });
-        });
-
-        const filters = document.querySelectorAll(".work-filter");
-        const cards = document.querySelectorAll(".project-card");
-        filters.forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const f = btn.dataset.filter;
-            filters.forEach((b) => b.classList.toggle("is-active", b === btn));
-            cards.forEach((card) => {
-              const cats = (card.dataset.cats || "").split(/\s+/);
-              const show = f === "all" || cats.includes(f);
-              card.classList.toggle("is-hidden", !show);
-            });
-            ScrollTrigger.refresh();
-          });
-        });
-
-        document.getElementById("contactForm")?.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const name = document.getElementById("name").value.trim();
-          const email = document.getElementById("email").value.trim();
-          const company = document.getElementById("company").value.trim();
-          const message = document.getElementById("message").value.trim();
-          const msg = document.getElementById("contactMsg");
-          if (!email.includes("@")) {
-            msg.textContent = "Please enter a valid work email.";
-            msg.classList.add("text-red-600");
-            return;
-          }
-          msg.classList.remove("text-red-600");
-          msg.textContent = "Opening your email client…";
-          const body = [
-            "Name: " + name,
-            "Email: " + email,
-            company ? "Company: " + company : "",
-            "",
-            message,
-          ]
-            .filter(Boolean)
-            .join("\n");
-          window.location.href =
-            "mailto:info@dreadmatrix.com?subject=" +
-            encodeURIComponent("Project inquiry — " + (company || name)) +
-            "&body=" +
-            encodeURIComponent(body);
-        });
-
-        document.getElementById("navMenu")?.addEventListener("click", () => {
-          document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-        });
-
-        window.addEventListener("load", () => ScrollTrigger.refresh());
-      })();
-    </script>
+    <script src="./assets/js/theme.js"></script>
+    <script src="./assets/js/index.js"></script>
   </body>
 </html>
