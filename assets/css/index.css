@@ -252,7 +252,7 @@
         position: absolute;
         inset: 0;
         z-index: 0;
-        background: url("../images/x.png") 72% 30% / cover no-repeat;
+        background: url("../images/xx.png") 72% 30% / cover no-repeat;
         filter: saturate(1.35) contrast(1.05);
         opacity: 0.72;
         mix-blend-mode: screen;
